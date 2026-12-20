@@ -582,3 +582,4 @@ body.cct-resizing #sidebar-content { transition: none; }
 .cct-init-card .cct-init-roll { width: 100%; }
 .cct-init-card.cct-init-done p { margin: 0; }
 .cct-init-card .cct-init-result { font-size: 1.3em; margin-left: 4px; }
+.cct .cct-log-empty { margin: 4px 0 2px; font-size: 11px; color: var(--cct-muted); }

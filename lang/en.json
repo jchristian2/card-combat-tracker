@@ -88,7 +88,8 @@
     },
     "RoundLog": {
       "Title": "Round Log",
-      "Round": "Round {round}"
+      "Round": "Round {round}",
+      "Empty": "No damage or healing yet. Hits and heals show here once they're applied to a creature's hit points."
     },
     "Party": {
       "Label": "Party",

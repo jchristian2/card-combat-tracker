@@ -66,13 +66,16 @@
     </li>
     {{/if}}
 
-    {{#if roundLog.length}}
+    {{#if showRoundLog}}
     <li class="cct-roundlog">
         <details {{#if @root.roundLogOpen}}open{{/if}}>
             <summary>
                 <i class="fa-solid fa-scroll" inert></i>
                 <span>{{localize "CCT.RoundLog.Title"}}</span>
             </summary>
+            {{#unless roundLog.length}}
+            <p class="cct-log-empty">{{localize "CCT.RoundLog.Empty"}}</p>
+            {{/unless}}
             {{#each roundLog}}
             <div class="cct-log-round">
                 <div class="cct-log-round-label">{{label}}</div>

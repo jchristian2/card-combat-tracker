@@ -380,6 +380,8 @@ function defineTracker(Base) {
       if ( F.feature("roundLog") && (game.user.isGM || setting("roundLogPlayers")) ) {
         const nameOf = c => canSeeName(c) ? (c.token?.name ?? c.name) : setting("hiddenName");
         context.roundLog = F.roundLogFor(combat, nameOf);
+        // Players only see the log once there's something in it; the GM always gets the bar
+        context.showRoundLog = game.user.isGM || (context.roundLog.length > 0);
         context.roundLogOpen = roundLogOpen;
       }
       context.defeatedTurns = turns.filter(t => t.isDefeated);
