@@ -387,6 +387,27 @@ function defineTracker(Base) {
       context.initiativeIcon ??= CONFIG.Combat.initiativeIcon;
     }
 
+    /**
+     * dnd5e wraps same-named creatures in a collapsible group after render. Defeated creatures live in
+     * their own section here, so leave them out of the groups (otherwise the group pulls a defeated card
+     * back up into the main list).
+     */
+    renderGroups(html) {
+      const combat = this.viewed;
+      if ( !combat || (typeof super.renderGroups !== "function") ) return super.renderGroups?.(html);
+      const createGroups = combat.createGroups;
+      combat.createGroups = function(...args) {
+        const groups = createGroups.apply(this, args);
+        for ( const [key, group] of groups ) {
+          group.combatants = group.combatants.filter(c => !c.isDefeated);
+          if ( group.combatants.length <= 1 ) groups.delete(key);
+        }
+        return groups;
+      };
+      try { return super.renderGroups(html); }
+      finally { delete combat.createGroups; }
+    }
+
     /** @inheritDoc */
     async _prepareTurnContext(combat, combatant, index) {
       const turn = await super._prepareTurnContext(combat, combatant, index);
