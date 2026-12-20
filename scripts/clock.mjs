@@ -64,8 +64,18 @@ function nextCombatant(combat) {
   return null;
 }
 
-function speaker() {
-  return { alias: loc("Clock.Speaker") };
+/**
+ * Who a turn-clock message comes from. Messages about a combatant are spoken as that creature, so the
+ * chat card shows its portrait (only player characters get these pings, so no hidden names leak).
+ */
+function speaker(combatant) {
+  if ( !combatant?.actor ) return { alias: loc("Clock.Speaker") };
+  return {
+    scene: combatant.sceneId ?? null,
+    actor: combatant.actorId ?? null,
+    token: combatant.tokenId ?? null,
+    alias: displayName(combatant)
+  };
 }
 
 function displayName(combatant) {
@@ -94,7 +104,7 @@ function onTurnStarted(combat) {
       const limit = turnLimitFor(current);
       const content = `<p class="cct-chat-ping"><i class="fa-solid fa-hourglass-start"></i> ${
         loc(limit ? "Clock.YoureUpLimit" : "Clock.YoureUp", { name: displayName(current), time: fmt(limit) })}</p>`;
-      ChatMessage.implementation.create({ content, speaker: speaker() });
+      ChatMessage.implementation.create({ content, speaker: speaker(current) });
     }
   }
 
@@ -153,7 +163,7 @@ async function checkEvents() {
       if ( feature("nudges") ) {
         if ( isPlayerOwner(current) ) chime();
         if ( isActiveGM() ) {
-          ChatMessage.implementation.create({ speaker: speaker(),
+          ChatMessage.implementation.create({ speaker: speaker(current),
             content: `<p class="cct-chat-ping"><i class="fa-solid fa-hourglass-half"></i> ${
               loc("Clock.Low", { name: displayName(current), seconds: Math.ceil(remaining) })}</p>` });
         }
@@ -176,7 +186,7 @@ async function autoEndTurn(combat, combatant) {
   if ( actor && CONFIG.statusEffects.some(s => s.id === "dodging") ) {
     await actor.toggleStatusEffect("dodging", { active: true }).catch(() => {});
   }
-  await ChatMessage.implementation.create({ speaker: speaker(),
+  await ChatMessage.implementation.create({ speaker: speaker(combatant),
     content: `<p class="cct-chat-ping"><i class="fa-solid fa-hourglass-end"></i> ${
       loc("Clock.OutEnd", { name: displayName(combatant) })}</p>` });
   if ( combat.combatant === combatant ) await combat.nextTurn();
