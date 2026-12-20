@@ -1,4 +1,14 @@
 <ol class="combat-tracker plain cct-list">
+    {{#if @root.user.isGM}}{{#if difficulty}}
+    <li class="cct-difficulty cct-diff-{{difficulty.key}}" data-tooltip-html="{{difficulty.tooltip}}">
+        <i class="fa-solid fa-scale-unbalanced" inert></i>
+        <span class="cct-label">{{localize "CCT.Difficulty.Label"}}</span>
+        <span class="cct-diff-value">{{difficulty.label}}</span>
+        <span class="cct-diff-xp">{{difficulty.total}} XP</span>
+        <i class="fa-solid fa-eye-slash cct-gm-only" data-tooltip="{{localize "CCT.Difficulty.GMOnly"}}"></i>
+    </li>
+    {{/if}}{{/if}}
+
     {{#if party}}
     <li class="cct-party" data-tooltip="{{localize "CCT.Party.Tooltip"}}">
         <span class="cct-label">{{localize "CCT.Party.Label"}}</span>
@@ -22,15 +32,6 @@
     </li>
     {{/if}}
 
-    {{#if @root.user.isGM}}{{#if difficulty}}
-    <li class="cct-difficulty cct-diff-{{difficulty.key}}" data-tooltip-html="{{difficulty.tooltip}}">
-        <i class="fa-solid fa-scale-unbalanced" inert></i>
-        <span class="cct-label">{{localize "CCT.Difficulty.Label"}}</span>
-        <span class="cct-diff-value">{{difficulty.label}}</span>
-        <span class="cct-diff-xp">{{difficulty.total}} XP</span>
-        <i class="fa-solid fa-eye-slash cct-gm-only" data-tooltip="{{localize "CCT.Difficulty.GMOnly"}}"></i>
-    </li>
-    {{/if}}{{/if}}
 
     {{#each rows}}
     {{#if lair}}
