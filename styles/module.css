@@ -1,0 +1,537 @@
+/* Card Combat Tracker */
+.cct {
+  --cct-bg: #12141c;
+  --cct-card: #1a1d27;
+  --cct-card-hover: #222634;
+  --cct-border: #2e3342;
+  --cct-box: #161923;
+  --cct-text: #eceef4;
+  --cct-muted: #a3a9ba;
+  --cct-gold: #e8b048;
+  --cct-gold-bg: #2a241c;
+  --cct-gold-text: #f3d9a4;
+  --cct-red: #e0524f;
+  --cct-blue: #5b8be0;
+  --cct-green: #3fb45f;
+  --cct-portrait: 60px;
+}
+
+/* Header: gold round title */
+.cct .combat-tracker-header .encounter-controls .encounter-title {
+  color: var(--cct-gold-text);
+  font-size: var(--font-size-18, 18px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* List */
+.cct.combat-sidebar .combat-tracker.cct-list,
+.cct .combat-tracker.cct-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+}
+
+/* Card */
+.cct .combat-tracker .combatant.cct-card {
+  display: grid;
+  grid-template-columns: var(--cct-portrait) minmax(0, 1fr) auto;
+  grid-template-areas: "portrait body init" "portrait ctrl ctrl" "panel panel panel";
+  align-items: start;
+  column-gap: 10px;
+  row-gap: 0;
+  padding: 8px 8px 8px 10px;
+  margin: 0;
+  background: var(--cct-card);
+  border: 1px solid var(--cct-border);
+  border-left: 3px solid var(--cct-border);
+  border-radius: 6px;
+  color: var(--cct-text);
+  position: relative;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.cct .combat-tracker .combatant.cct-card:hover,
+.cct .combat-tracker .combatant.cct-card.hover {
+  background: var(--cct-card-hover);
+}
+.cct .combat-tracker .combatant.cct-card::before { display: none; }
+
+/* Active combatant: gold frame */
+.cct .combat-tracker .combatant.cct-card.active {
+  background: var(--cct-gold-bg);
+  border: 2px solid var(--cct-gold);
+  padding: 7px 7px 7px 9px;
+  box-shadow: 0 0 10px rgba(232, 176, 72, 0.25);
+}
+/* Targeted by me: red frame */
+.cct .combat-tracker .combatant.cct-card.cct-targeted:not(.active) {
+  border: 2px solid var(--cct-red);
+  padding: 7px 7px 7px 9px;
+}
+
+/* Portrait */
+.cct .cct-portrait { grid-area: portrait; position: relative; }
+.cct .combat-tracker .cct-card .token-image {
+  width: var(--cct-portrait);
+  height: var(--cct-portrait);
+  flex: none;
+  object-fit: cover;
+  object-position: center 0;
+  border-radius: 50%;
+  border: 3px solid #555c6e;
+  background: #0d0f15;
+}
+.cct .cct-card.cct-hostile .token-image { border-color: #b8322f; }
+.cct .cct-card.cct-friendly .token-image { border-color: #3a8fd0; }
+.cct .cct-card.cct-neutral .token-image { border-color: #c9a227; }
+.cct .cct-card.cct-secret .token-image { border-color: #7d4fc4; }
+.cct .cct-card.cct-pc .token-image { border-color: #2f7fbf; }
+
+/* Body */
+.cct .combat-tracker .cct-card .cct-body {
+  grid-area: body;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 4px;
+  min-width: 0;
+  align-self: stretch;
+}
+.cct .cct-title { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; min-width: 0; }
+.cct .cct-title .name {
+  font-size: var(--font-size-15, 15px);
+  font-weight: 700;
+  color: var(--cct-text);
+  line-height: 1.2;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+}
+.cct .cct-next-badge {
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 3px 7px;
+  border: 1px solid var(--cct-gold);
+  border-radius: 999px;
+  color: var(--cct-gold);
+  background: rgba(232, 176, 72, 0.12);
+}
+.cct .cct-hidden-flag { color: var(--cct-muted); font-size: 11px; }
+
+.cct .combat-tracker .cct-card .cct-effects.token-effects {
+  margin: 0;
+  height: auto;
+  max-height: 44px;
+  gap: 4px;
+}
+.cct .combat-tracker .cct-card .cct-effects .token-effect {
+  --button-size: 18px;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+}
+
+.cct .cct-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--cct-text);
+}
+.cct .cct-note i { color: var(--cct-muted); font-style: normal; }
+.cct .cct-note span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* HP bar with value text */
+.cct .cct-hpbar {
+  position: relative;
+  height: 16px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  width: 100%;
+}
+.cct .cct-hpbar-fill { position: absolute; inset: 0 auto 0 0; background: #2f9e4f; }
+.cct .cct-hpbar-text {
+  position: relative;
+  display: block;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  color: #fff;
+  text-shadow: 0 0 2px #000, 0 0 2px #000;
+}
+.cct .cct-hpbar-temp { color: #9fd4ff; }
+.cct .cct-hp-wounded .cct-hpbar-fill { background: #c4931f; }
+.cct .cct-hp-critical .cct-hpbar-fill { background: #c43c39; }
+.cct .cct-hp-down .cct-hpbar-fill { background: transparent; }
+
+/* Who is targeting this combatant */
+.cct .cct-targeters { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+.cct .cct-target-mark { color: var(--cct-red); font-size: 13px; }
+.cct .cct-targeter {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--user-color, #888);
+  background: #0d0f15;
+}
+
+/* Side column: initiative over controls */
+.cct .cct-side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px;
+  align-self: stretch;
+  min-height: var(--cct-portrait);
+}
+.cct .combat-tracker .cct-card .token-initiative.cct-init {
+  flex: none;
+  flex-direction: row;
+  gap: 6px;
+  align-self: flex-end;
+  color: var(--cct-text);
+  font-size: 16px;
+  font-weight: 700;
+  min-width: 28px;
+  min-height: 26px;
+}
+.cct .combat-tracker .cct-card .token-initiative input {
+  width: 36px;
+  height: 24px;
+  font-weight: 700;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--cct-border);
+  color: var(--cct-text);
+}
+.cct .combat-tracker .cct-card .token-initiative button.roll { width: 26px; height: 26px; }
+.cct .cct-init-unknown { font-size: 20px; font-weight: 400; color: var(--cct-text); padding-right: 4px; }
+.cct .cct-resource { font-size: 11px; font-weight: 400; color: var(--cct-muted); }
+
+.cct .combat-tracker .cct-card .cct-controls {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 2px;
+}
+.cct .combat-tracker .cct-card .inline-control {
+  --button-text-color: var(--cct-muted);
+  font-size: 13px;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+}
+.cct .combat-tracker .cct-card .inline-control:hover { --button-text-color: var(--cct-text); }
+.cct .combat-tracker .cct-card .inline-control.active { --button-text-color: var(--cct-text); }
+.cct .combat-tracker .cct-card .cct-target-btn.active {
+  --button-text-color: #ff6b66;
+  background: rgba(224, 82, 79, 0.25);
+}
+.cct .combat-tracker .cct-card .cct-expand-btn {
+  border: 1px solid var(--cct-border);
+}
+.cct .combat-tracker .cct-card .cct-expand-btn.active {
+  --button-text-color: #9fc0ff;
+  border-color: var(--cct-blue);
+  background: rgba(91, 139, 224, 0.15);
+}
+.cct .combat-tracker .cct-card .cct-expand-btn.active::before { display: inline-block; transform: rotate(180deg); }
+
+/* Hidden & defeated */
+.cct .combat-tracker .combatant.cct-card.hide { opacity: 0.75; border-style: dashed; }
+.cct .combat-tracker .combatant.cct-card.hide img.token-image { opacity: 0.55; }
+.cct .combat-tracker .combatant.cct-card.defeated { opacity: 0.7; }
+.cct .combat-tracker .combatant.cct-card.defeated img.token-image { filter: grayscale(1); opacity: 0.6; }
+.cct .combat-tracker .combatant.cct-card.defeated .name { color: var(--cct-muted); text-decoration: line-through; }
+
+/* Stat panel */
+.cct .cct-panel {
+  grid-area: panel;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--cct-border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: default;
+}
+.cct .cct-summary {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: #232735;
+}
+.cct .cct-summary-2 { background: transparent; padding: 0 2px; justify-content: flex-start; gap: 14px; }
+.cct .cct-sum { display: flex; align-items: baseline; gap: 6px; }
+.cct .cct-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--cct-muted);
+}
+.cct .cct-value { font-size: 14px; font-weight: 700; color: var(--cct-text); }
+.cct .cct-sub { font-size: 11px; color: var(--cct-muted); }
+.cct .cct-temp { font-size: 12px; font-weight: 700; color: #6fb6ff; }
+.cct .cct-panel input.cct-hp-input {
+  margin-left: auto;
+  width: 70px;
+  height: 24px;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--cct-border);
+  color: var(--cct-text);
+}
+.cct .cct-section-label {
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cct-muted);
+}
+.cct .cct-grid { display: grid; gap: 4px; }
+.cct .cct-abilities, .cct .cct-saves { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.cct .cct-slots { grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); }
+.cct .cct-panel .cct-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 44px;
+  height: auto;
+  padding: 3px 2px;
+  margin: 0;
+  border: 1px solid var(--cct-border);
+  border-radius: 4px;
+  background: var(--cct-box);
+  color: var(--cct-text);
+  line-height: 1.1;
+  font-family: inherit;
+}
+.cct .cct-panel button.cct-box { cursor: var(--cursor-pointer, pointer); }
+.cct .cct-panel button.cct-box:hover { border-color: var(--cct-gold); background: #1f2330; }
+.cct .cct-box .cct-mod { font-size: 11px; color: var(--cct-muted); }
+.cct .cct-box.cct-prof { border-color: #4f6b9a; }
+.cct .cct-box.cct-prof .cct-label { color: #9fc0ff; }
+.cct .cct-box.cct-empty .cct-value { color: var(--cct-muted); }
+.cct .cct-extras { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.cct .cct-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--cct-border);
+  background: var(--cct-box);
+  font-size: 12px;
+  color: var(--cct-text);
+}
+.cct .cct-chip i { color: var(--cct-muted); }
+.cct .cct-death .ok { color: var(--cct-green); }
+.cct .cct-death .bad { color: var(--cct-red); }
+
+/* Defeated section */
+.cct .combat-tracker .cct-defeated {
+  list-style: none;
+  border: 1px dashed var(--cct-border);
+  border-radius: 6px;
+  padding: 0;
+  margin: 2px 0 0;
+}
+.cct .cct-defeated summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  cursor: var(--cursor-pointer, pointer);
+  color: var(--cct-muted);
+  font-weight: 700;
+  list-style: none;
+}
+.cct .cct-defeated summary::-webkit-details-marker { display: none; }
+.cct .cct-defeated summary::before {
+  content: "\25B6";
+  font-size: 10px;
+  transition: transform 0.15s;
+}
+.cct .cct-defeated details[open] summary::before { transform: rotate(90deg); }
+.cct .cct-defeated-list { display: flex; flex-direction: column; gap: 6px; padding: 0 6px 6px; margin: 0; }
+
+/* dnd5e combatant groups inside the card list */
+.cct .combat-tracker .combatant.combatant-group {
+  background: var(--cct-card);
+  border: 1px solid var(--cct-border);
+  border-radius: 6px;
+  padding: 6px;
+}
+.cct .combat-tracker .combatant-group .group-children { display: flex; flex-direction: column; gap: 6px; }
+
+/* Wider, resizable sidebar while the Combat tab is open */
+#sidebar:has(#combat.cct.active) {
+  --sidebar-width: var(--cct-sidebar-width, 400px);
+}
+#sidebar-content:has(#combat.cct.active) .tab { width: var(--sidebar-width); }
+#combat.cct:not(.sidebar-popout) { position: relative; }
+.cct-resize-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 6px;
+  z-index: 10;
+  cursor: ew-resize;
+  border-radius: 5px 0 0 5px;
+}
+.cct-resize-handle:hover,
+body.cct-resizing .cct-resize-handle {
+  background: linear-gradient(to right, rgba(232, 176, 72, 0.6), transparent);
+}
+body.cct-resizing, body.cct-resizing * { cursor: ew-resize !important; user-select: none; }
+body.cct-resizing #sidebar-content { transition: none; }
+
+/* Side column dissolves into the card grid: initiative top-right, buttons on one line underneath */
+.cct .combat-tracker .cct-card .cct-side { display: contents; }
+.cct .combat-tracker .cct-card .token-initiative.cct-init { grid-area: init; }
+.cct .combat-tracker .cct-card .cct-controls { grid-area: ctrl; align-self: end; margin-top: 4px; }
+.cct .combat-tracker .cct-card .cct-portrait { grid-row: 1 / span 2; align-self: start; }
+
+/* ---------- v2 features ---------- */
+/* Turn timer */
+.cct .cct-timer {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 700; color: var(--cct-gold);
+  padding: 1px 6px; border-radius: 999px; background: rgba(232, 176, 72, 0.12);
+}
+
+/* Action economy + legendary pips */
+.cct .cct-economy { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.cct .cct-card .cct-pill {
+  flex: none; width: auto; height: 18px; min-height: 0; margin: 0;
+  padding: 0 7px; font-size: 10px; font-weight: 700; line-height: 16px;
+  text-transform: uppercase; letter-spacing: 0.04em;
+  border-radius: 999px; border: 1px solid #3f8a55;
+  background: rgba(63, 180, 95, 0.18); color: #9be0ad;
+}
+.cct .cct-card .cct-pill:nth-child(2) { border-color: #a0782c; background: rgba(232, 176, 72, 0.15); color: #f0cf8a; }
+.cct .cct-card .cct-pill:nth-child(3) { border-color: #5a6fb0; background: rgba(91, 139, 224, 0.18); color: #b5c8f5; }
+.cct .cct-card .cct-pill.used { border-color: var(--cct-border); background: transparent; color: #5d6373; text-decoration: line-through; }
+.cct .cct-pips { display: inline-flex; align-items: center; gap: 3px; margin-left: 4px; color: #d48cff; font-size: 11px; }
+.cct .cct-pips.res { color: #7fd0ff; }
+.cct .cct-card .cct-pip {
+  flex: none; width: 10px; height: 10px; min-height: 0; padding: 0; margin: 0;
+  border-radius: 50%; border: 1px solid currentColor; background: transparent;
+}
+.cct .cct-card .cct-pip.filled { background: currentColor; }
+
+/* Recharge */
+.cct .cct-recharge { display: flex; flex-wrap: wrap; gap: 4px; }
+.cct .cct-card .cct-recharge .cct-chip {
+  width: auto; height: 20px; min-height: 0; margin: 0; padding: 0 8px;
+  font-size: 11px; line-height: 18px; cursor: var(--cursor-pointer, pointer);
+}
+.cct .cct-recharge .cct-chip.charged { border-color: #3f8a55; color: #c8f0d2; }
+.cct .cct-recharge .cct-chip.charged i { color: #f3d34a; }
+.cct .cct-recharge .cct-chip.spent { color: #7d8394; }
+
+/* Effect duration badges */
+.cct .cct-effect { position: relative; display: inline-flex; }
+.cct .cct-effect b {
+  position: absolute; right: -5px; bottom: -4px;
+  min-width: 12px; height: 12px; padding: 0 2px;
+  font-size: 9px; line-height: 12px; text-align: center;
+  border-radius: 6px; background: #0d0f15; color: var(--cct-gold); border: 1px solid var(--cct-border);
+}
+.cct .combat-tracker .cct-card .cct-effects.token-effects { overflow: visible; padding-bottom: 3px; }
+
+/* Lair marker */
+.cct .combat-tracker .cct-lair {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 10px; border-radius: 6px;
+  border: 1px dashed #7d4fc4; background: rgba(125, 79, 196, 0.12);
+  color: #d4bcff; font-size: 12px; font-weight: 700;
+}
+.cct .cct-lair-src { margin-left: auto; font-weight: 400; color: var(--cct-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Party HP */
+.cct .combat-tracker .cct-party {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px;
+  padding: 6px 10px; border-radius: 6px; background: var(--cct-card); border: 1px solid var(--cct-border);
+}
+.cct .cct-party .cct-hpbar { max-width: none; }
+.cct .cct-party-down { font-size: 11px; color: var(--cct-muted); white-space: nowrap; }
+.cct .cct-party-down.bad { color: #ff7b78; font-weight: 700; }
+
+/* Monster reference */
+.cct .cct-ref { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0; font-size: 12px; }
+.cct .cct-ref dt { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--cct-muted); }
+.cct .cct-ref dd { margin: 0; color: var(--cct-text); }
+.cct .cct-ref dd.immune { color: #9fc0ff; }
+.cct .cct-ref dd.resist { color: #c8e0a0; }
+.cct .cct-ref dd.vuln { color: #ff9a8a; }
+
+/* Round log */
+.cct .combat-tracker .cct-roundlog { list-style: none; border: 1px dashed var(--cct-border); border-radius: 6px; margin: 0; }
+.cct .cct-roundlog summary {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+  cursor: var(--cursor-pointer, pointer); color: var(--cct-muted); font-weight: 700; list-style: none;
+}
+.cct .cct-roundlog summary::-webkit-details-marker { display: none; }
+.cct .cct-roundlog summary::before { content: "\25B6"; font-size: 10px; transition: transform 0.15s; }
+.cct .cct-roundlog details[open] summary::before { transform: rotate(90deg); }
+.cct .cct-log-round { padding: 0 10px 8px; }
+.cct .cct-log-round-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--cct-gold-text); margin-bottom: 2px; }
+.cct .cct-log-round li { display: flex; justify-content: space-between; font-size: 12px; padding: 1px 0; color: var(--cct-text); }
+.cct .cct-log-round b.dmg { color: #ff7b78; }
+.cct .cct-log-round b.heal { color: #7be08f; }
+.cct .combat-tracker .cct-card .token-initiative.cct-init { align-self: start; justify-self: end; }
+
+/* Encounter difficulty (GM only) */
+.cct .combat-tracker .cct-difficulty {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px; border-radius: 6px;
+  background: var(--cct-card); border: 1px solid var(--cct-border); border-left: 3px solid #6b7280;
+  font-size: 12px; color: var(--cct-text);
+}
+.cct .cct-diff-value { font-weight: 700; font-size: 13px; }
+.cct .cct-diff-xp { margin-left: auto; color: var(--cct-muted); }
+.cct .cct-gm-only { color: var(--cct-muted); font-size: 11px; }
+.cct .cct-diff-trivial { border-left-color: #6b7280; } .cct .cct-diff-trivial .cct-diff-value { color: #a3a9ba; }
+.cct .cct-diff-low, .cct .cct-diff-easy { border-left-color: #3fb45f; }
+.cct .cct-diff-low .cct-diff-value, .cct .cct-diff-easy .cct-diff-value { color: #7be08f; }
+.cct .cct-diff-moderate, .cct .cct-diff-medium { border-left-color: #d6a531; }
+.cct .cct-diff-moderate .cct-diff-value, .cct .cct-diff-medium .cct-diff-value { color: #f0cf6a; }
+.cct .cct-diff-high, .cct .cct-diff-hard { border-left-color: #e07a3a; }
+.cct .cct-diff-high .cct-diff-value, .cct .cct-diff-hard .cct-diff-value { color: #ffa36b; }
+.cct .cct-diff-deadly { border-left-color: #e0524f; background: rgba(224, 82, 79, 0.12); }
+.cct .cct-diff-deadly .cct-diff-value { color: #ff7b78; }
+
+/* Per-round initiative */
+.cct .combat-tracker .cct-rolling {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  padding: 8px 10px; border-radius: 6px;
+  border: 2px solid var(--cct-gold); background: var(--cct-gold-bg);
+  color: var(--cct-gold-text); font-weight: 700; font-size: 13px;
+}
+.cct .combat-tracker .cct-rolling.mine { animation: cct-pulse 1.6s ease-in-out infinite; }
+@keyframes cct-pulse { 50% { box-shadow: 0 0 12px rgba(232, 176, 72, 0.6); } }
+.cct .cct-rolling .cct-sub { font-weight: 400; color: var(--cct-gold-text); }
+.cct .cct-rolling button.cct-start-round {
+  margin-left: auto; width: auto; height: 24px; min-height: 0; padding: 0 10px;
+  font-size: 12px; border: 1px solid var(--cct-gold); background: rgba(232, 176, 72, 0.15); color: var(--cct-gold-text);
+}

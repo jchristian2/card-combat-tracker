@@ -1,0 +1,177 @@
+{
+  "CCT": {
+    "Next": "Next",
+    "Defeated": "Defeated",
+    "Expand": "Show stats",
+    "Collapse": "Hide stats",
+    "Target": "Target / untarget (Shift to add to your targets)",
+    "TargetedBy": "Targeted by {name}",
+    "Abilities": "Abilities",
+    "Saves": "Saving Throws",
+    "SpellSlots": "Spell Slots",
+    "Pact": "Pact",
+    "AC": "AC",
+    "HP": "HP",
+    "Speed": "Speed",
+    "Init": "Init",
+    "Passive": "PP",
+    "PassiveFull": "Passive Perception",
+    "Temp": "temp",
+    "HPInput": "Change HP: -5 damages, +5 heals, =20 sets",
+    "LegAct": "Legendary Actions",
+    "LegRes": "Legendary Resistances",
+    "DeathSaves": "Death Saves",
+    "Exhaustion": "Exhaustion",
+    "Concentrating": "Concentrating: {name}",
+    "RollCheck": "{ability} check (click) ",
+    "RollSave": "{ability} saving throw (click)",
+    "Proficient": "Proficient",
+    "ResizeHandle": "Drag to resize the combat tracker (double-click to reset)",
+    "Settings": {
+      "SidebarWidth": {
+        "Name": "Combat tracker width",
+        "Hint": "Width in pixels of the sidebar while the Combat tab is open. You can also drag the tracker's left edge. The popped-out tracker can be resized from its corner."
+      },
+      "HideNames": {
+        "Name": "Hide NPC names from players",
+        "Hint": "Choose when players see a placeholder instead of a creature's name. \"Follow token nameplate\" hides the name unless the token's Display Name is set to Always or Hover (Anyone).",
+        "Token": "Follow token nameplate setting",
+        "NPC": "Always hide creatures no player owns",
+        "Off": "Never hide names"
+      },
+      "HiddenName": {
+        "Name": "Placeholder name",
+        "Hint": "Shown to players in place of a hidden name."
+      },
+      "HideInitiative": {
+        "Name": "Hide NPC initiative from players",
+        "Hint": "Players see a ? instead of the initiative of creatures they do not own."
+      },
+      "PlayerExpand": {
+        "Name": "Players can open stat panels",
+        "Hint": "Let players expand the stat panel for combatants they own or can observe. The GM can always expand every combatant."
+      },
+      "HPBar": {
+        "Name": "Show HP bars",
+        "Hint": "Show a slim HP bar under the name for the GM, and for players on combatants they own."
+      }
+    },
+    "Timer": "Time spent on this turn",
+    "Economy": {
+      "Action": "Action",
+      "Bonus": "Bonus Action",
+      "Reaction": "Reaction",
+      "Used": "used (click to restore)",
+      "Available": "available (click to mark used)"
+    },
+    "Recharge": {
+      "Charged": "{name} is ready. Click to mark it used.",
+      "Spent": "{name} is used. Click to roll recharge."
+    },
+    "Lair": {
+      "Label": "Lair Actions (initiative {init})"
+    },
+    "Ref": {
+      "Title": "Quick Reference",
+      "Creature": "Creature",
+      "Immune": "Immune",
+      "Resist": "Resist",
+      "Vulnerable": "Vulnerable",
+      "CondImmune": "Cond. Immune",
+      "Bypass": "except {list}"
+    },
+    "RoundLog": {
+      "Title": "Round Log",
+      "Round": "Round {round}"
+    },
+    "Party": {
+      "Label": "Party",
+      "Tooltip": "Total hit points of the player characters in this combat",
+      "Down": "{n} down",
+      "AllUp": "all up"
+    },
+    "Feature": {
+      "Economy": {
+        "Name": "Feature: Action / Bonus / Reaction pips",
+        "Hint": "Clickable pips on each card (GM and owners). They reset at the start of that creature's turn."
+      },
+      "Durations": {
+        "Name": "Feature: Effect durations",
+        "Hint": "Show rounds remaining on status effect icons."
+      },
+      "Legendary": {
+        "Name": "Feature: Legendary pips",
+        "Hint": "Clickable legendary action and legendary resistance pips on the card."
+      },
+      "Lair": {
+        "Name": "Feature: Lair action marker",
+        "Hint": "Show a Lair Actions row in the turn order (usually initiative 20) for creatures with lair actions."
+      },
+      "Recharge": {
+        "Name": "Feature: Recharge abilities",
+        "Hint": "Show abilities like Breath Weapon (5–6). Click a used one to roll its recharge, or a ready one to mark it used."
+      },
+      "MonsterRef": {
+        "Name": "Feature: Monster quick reference",
+        "Hint": "Add CR, creature type, damage immunities, resistances, vulnerabilities and condition immunities to the stat panel."
+      },
+      "Timer": {
+        "Name": "Feature: Turn timer",
+        "Hint": "Show how long the active combatant has been taking their turn."
+      },
+      "RoundLog": {
+        "Name": "Feature: Round log",
+        "Hint": "Keep a log of damage and healing for each round, at the bottom of the tracker."
+      },
+      "RoundLogPlayers": {
+        "Name": "Round log visible to players",
+        "Hint": "Off: only the GM sees the round log. Hidden creature names stay hidden either way."
+      },
+      "PartyHP": {
+        "Name": "Feature: Party HP summary",
+        "Hint": "Show the party's total hit points and how many are down at the top of the tracker."
+      },
+      "Difficulty": {
+        "Name": "Feature: Encounter difficulty (GM only)",
+        "Hint": "Rate the encounter from the hostile creatures' XP against the party's levels. Players never see it."
+      },
+      "DifficultyRules": {
+        "Name": "Encounter difficulty rules",
+        "Hint": "Which Dungeon Master's Guide method to use for the difficulty rating."
+      },
+      "RerollInit": {
+        "Name": "Feature: Re-roll initiative every round",
+        "Hint": "At the start of each new round everyone's initiative is cleared. Players roll their own with the d20 on their card; the GM rolls NPCs with the header buttons. Turns wait until everyone has rolled or the GM presses Start round now. Off by default."
+      }
+    },
+    "Difficulty": {
+      "Label": "Encounter",
+      "GMOnly": "Only the GM sees this",
+      "Rules2024": "2024 rules (Low / Moderate / High)",
+      "Rules2014": "2014 rules (Easy / Medium / Hard / Deadly)",
+      "trivial": "Trivial",
+      "low": "Low",
+      "moderate": "Moderate",
+      "high": "High",
+      "deadly": "Deadly (beyond High)",
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard",
+      "unknown": "No party",
+      "NoParty": "No player characters",
+      "NoPartyHint": "Add player characters to the combat to rate difficulty.",
+      "Party": "Party levels: {levels}",
+      "Budgets2024": "XP budget: Low {low} · Moderate {moderate} · High {high}",
+      "Thresholds2014": "Thresholds: Easy {easy} · Medium {medium} · Hard {hard} · Deadly {deadly}",
+      "Adjusted": "Adjusted XP {xp} ({total} × {mult})",
+      "Remaining": "Still standing: {xp} XP",
+      "deadly2014": "Deadly"
+    },
+    "Reroll": {
+      "Status": "Round {round}: roll initiative ({rolled}/{total} rolled)",
+      "StartNow": "Start round now",
+      "YourRoll": "Click the d20 on your card",
+      "Waiting": "Waiting for initiative rolls. The GM can press \"Start round now\" on the tracker."
+    }
+  }
+}

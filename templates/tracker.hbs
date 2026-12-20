@@ -1,0 +1,298 @@
+<ol class="combat-tracker plain cct-list">
+    {{#if party}}
+    <li class="cct-party" data-tooltip="{{localize "CCT.Party.Tooltip"}}">
+        <span class="cct-label">{{localize "CCT.Party.Label"}}</span>
+        <div class="cct-hpbar cct-hp-{{party.tier}}">
+            <div class="cct-hpbar-fill" style="width: {{party.pct}}%"></div>
+            <span class="cct-hpbar-text">{{party.value}} / {{party.max}}</span>
+        </div>
+        <span class="cct-party-down {{#if party.down}}bad{{/if}}">{{party.downText}}</span>
+    </li>
+    {{/if}}
+
+    {{#if rolling}}
+    <li class="cct-rolling {{#if rolling.myTurnToRoll}}mine{{/if}}">
+        <i class="fa-solid fa-dice-d20" inert></i>
+        <span>{{rolling.text}}</span>
+        {{#if @root.user.isGM}}
+        <button type="button" class="cct-start-round" data-action="cctStartRound">{{localize "CCT.Reroll.StartNow"}}</button>
+        {{else if rolling.myTurnToRoll}}
+        <span class="cct-sub">{{localize "CCT.Reroll.YourRoll"}}</span>
+        {{/if}}
+    </li>
+    {{/if}}
+
+    {{#if @root.user.isGM}}{{#if difficulty}}
+    <li class="cct-difficulty cct-diff-{{difficulty.key}}" data-tooltip-html="{{difficulty.tooltip}}">
+        <i class="fa-solid fa-scale-unbalanced" inert></i>
+        <span class="cct-label">{{localize "CCT.Difficulty.Label"}}</span>
+        <span class="cct-diff-value">{{difficulty.label}}</span>
+        <span class="cct-diff-xp">{{difficulty.total}} XP</span>
+        <i class="fa-solid fa-eye-slash cct-gm-only" data-tooltip="{{localize "CCT.Difficulty.GMOnly"}}"></i>
+    </li>
+    {{/if}}{{/if}}
+
+    {{#each rows}}
+    {{#if lair}}
+    <li class="cct-lair" data-tooltip="{{lair.sources}}">
+        <i class="fa-solid fa-dungeon" inert></i>
+        <span>{{lair.label}}</span>
+        {{#if lair.sources}}<span class="cct-lair-src">{{lair.sources}}</span>{{/if}}
+    </li>
+    {{else}}
+    {{> cctCard turn}}
+    {{/if}}
+    {{/each}}
+
+    {{#if defeatedTurns.length}}
+    <li class="cct-defeated">
+        <details {{#if @root.defeatedOpen}}open{{/if}}>
+            <summary>
+                <i class="fa-solid fa-skull" inert></i>
+                <span>{{localize "CCT.Defeated"}} ({{defeatedTurns.length}})</span>
+            </summary>
+            <ol class="plain cct-defeated-list">
+                {{#each defeatedTurns}}
+                {{> cctCard this}}
+                {{/each}}
+            </ol>
+        </details>
+    </li>
+    {{/if}}
+
+    {{#if roundLog.length}}
+    <li class="cct-roundlog">
+        <details {{#if @root.roundLogOpen}}open{{/if}}>
+            <summary>
+                <i class="fa-solid fa-scroll" inert></i>
+                <span>{{localize "CCT.RoundLog.Title"}}</span>
+            </summary>
+            {{#each roundLog}}
+            <div class="cct-log-round">
+                <div class="cct-log-round-label">{{label}}</div>
+                <ul class="plain">
+                    {{#each entries}}
+                    <li><span class="cct-log-name">{{name}}</span><b class="{{#if heal}}heal{{else}}dmg{{/if}}">{{amount}}</b></li>
+                    {{/each}}
+                </ul>
+            </div>
+            {{/each}}
+        </details>
+    </li>
+    {{/if}}
+</ol>
+
+{{#*inline "cctCard"}}
+<li class="combatant {{css}}" data-combatant-id="{{id}}" data-action="activateCombatant"
+    {{#unless showName}}data-cct-hidden-name{{/unless}}>
+
+    {{!-- Portrait --}}
+    <div class="cct-portrait">
+        <img class="token-image" src="{{img}}" alt="{{name}}" loading="lazy">
+    </div>
+
+    {{!-- Name, badges, effects, note, targets --}}
+    <div class="cct-body token-name">
+        <div class="cct-title">
+            <strong class="name" title="{{name}}">{{name}}</strong>
+            {{#if isNext}}<span class="cct-next-badge">{{localize "CCT.Next"}}</span>{{/if}}
+            {{#if hidden}}<i class="fa-solid fa-eye-slash cct-hidden-flag" inert></i>{{/if}}
+            {{#if timer}}<span class="cct-timer" data-start="{{timer.start}}" data-tooltip="{{localize "CCT.Timer"}}"><i class="fa-solid fa-stopwatch" inert></i><span>{{timer.text}}</span></span>{{/if}}
+        </div>
+
+        {{#if hpBar}}
+        <div class="cct-hpbar cct-hp-{{hpBar.tier}}" data-tooltip="{{localize "CCT.HP"}} {{hpBar.value}} / {{hpBar.max}}{{#if hpBar.temp}} (+{{hpBar.temp}} {{localize "CCT.Temp"}}){{/if}}">
+            <div class="cct-hpbar-fill" style="width: {{hpBar.pct}}%"></div>
+            <span class="cct-hpbar-text">{{hpBar.value}} / {{hpBar.max}}{{#if hpBar.temp}} <span class="cct-hpbar-temp">+{{hpBar.temp}}</span>{{/if}}</span>
+        </div>
+        {{/if}}
+
+        {{#if (or economy legendary)}}
+        <div class="cct-economy">
+            {{#each economy}}
+            <button type="button" class="cct-pill {{#if used}}used{{/if}}" data-action="cctEconomy" data-key="{{key}}" data-tooltip="{{tooltip}}">{{abbr}}</button>
+            {{/each}}
+            {{#if legendary.legact}}
+            <span class="cct-pips" data-tooltip="{{legendary.legact.tooltip}}"><i class="fa-solid fa-dragon" inert></i>{{#each legendary.legact.pips}}<button type="button" class="cct-pip {{#if filled}}filled{{/if}}" data-action="cctLegendary" data-kind="legact" data-n="{{n}}"></button>{{/each}}</span>
+            {{/if}}
+            {{#if legendary.legres}}
+            <span class="cct-pips res" data-tooltip="{{legendary.legres.tooltip}}"><i class="fa-solid fa-shield-halved" inert></i>{{#each legendary.legres.pips}}<button type="button" class="cct-pip {{#if filled}}filled{{/if}}" data-action="cctLegendary" data-kind="legres" data-n="{{n}}"></button>{{/each}}</span>
+            {{/if}}
+        </div>
+        {{/if}}
+
+        {{#if recharge}}
+        <div class="cct-recharge">
+            {{#each recharge}}
+            <button type="button" class="cct-chip {{#if charged}}charged{{else}}spent{{/if}}" data-action="cctRecharge" data-item-id="{{id}}" data-tooltip="{{tooltip}}">
+                <i class="fa-solid {{#if charged}}fa-bolt{{else}}fa-dice-six{{/if}}" inert></i> {{name}} <span class="cct-sub">{{range}}</span>
+            </button>
+            {{/each}}
+        </div>
+        {{/if}}
+
+        {{#if effects.icons.length}}
+        {{#if durations}}
+        <div class="cct-effects token-effects">
+            {{#each effects.icons}}
+            <span class="cct-effect" data-tooltip="{{tooltip}}"><img class="token-effect" src="{{img}}" alt="{{name}}">{{#if badge}}<b>{{badge}}</b>{{/if}}</span>
+            {{/each}}
+        </div>
+        {{else}}
+        <div class="cct-effects token-effects" data-tooltip-html="{{effects.tooltip}}">
+            {{#each effects.icons}}
+            <img class="token-effect" src="{{img}}" alt="{{name}}">
+            {{/each}}
+        </div>
+        {{/if}}
+        {{/if}}
+
+        {{#if note}}
+        <div class="cct-note"><i class="fa-solid fa-comment" inert></i><span>{{note}}</span></div>
+        {{/if}}
+
+        {{#if targeters.length}}
+        <div class="cct-targeters">
+            <i class="fa-solid fa-bullseye cct-target-mark" inert></i>
+            {{#each targeters}}
+            <img class="cct-targeter" src="{{img}}" style="--user-color: {{color}}" data-tooltip="{{tooltip}}" alt="">
+            {{/each}}
+        </div>
+        {{/if}}
+    </div>
+
+    {{!-- Initiative + controls --}}
+    <div class="cct-side">
+        <div class="token-initiative cct-init">
+            {{#if hasInit}}
+                {{#if hideInit}}
+                <span class="cct-init-unknown">?</span>
+                {{else if @root.hasDecimals}}
+                <span>{{initiative}}</span>
+                {{else if @root.user.isGM}}
+                <input type="text" class="initiative-input" inputmode="numeric" pattern="^[+=\-]?\d*" value="{{initiative}}"
+                       aria-label="{{localize "COMBATANT.FIELDS.initiative.label"}}">
+                {{else}}
+                <span>{{initiative}}</span>
+                {{/if}}
+            {{else if isOwner}}
+            <button type="button" class="combatant-control roll" data-action="rollInitiative" data-tooltip
+                    aria-label="{{localize "COMBAT.InitiativeRoll"}}"
+                    style="--initiative-icon: url('{{@root.initiativeIcon.icon}}'); --initiative-icon-hover: url('{{@root.initiativeIcon.hover}}');"></button>
+            {{else}}
+            <span class="cct-init-unknown">?</span>
+            {{/if}}
+            {{#if resource}}<span class="cct-resource" data-tooltip="{{resource}}">{{resource}}</span>{{/if}}
+        </div>
+
+        <div class="cct-controls combatant-controls">
+            {{#if @root.user.isGM}}
+            <button type="button" class="inline-control combatant-control icon fa-solid fa-eye-slash {{#if hidden}}active{{/if}}"
+                    data-action="toggleHidden" data-tooltip aria-label="{{localize (ifThen hidden "COMBATANT.Show" "COMBATANT.Hide")}}"></button>
+            <button type="button" class="inline-control combatant-control icon fa-solid fa-skull {{#if isDefeated}}active{{/if}}"
+                    data-action="toggleDefeated" data-tooltip
+                    aria-label="{{localize (ifThen isDefeated "COMBATANT.UnmarkDefeated" "COMBATANT.MarkDefeated")}}"></button>
+            {{/if}}
+            {{#if canPing}}
+            <button type="button" class="inline-control combatant-control icon fa-solid fa-bullseye-arrow"
+                    data-action="pingCombatant" data-tooltip aria-label="{{localize "COMBATANT.Ping"}}"></button>
+            {{/if}}
+            {{#if canTarget}}
+            <button type="button" class="inline-control combatant-control icon fa-solid fa-bullseye cct-target-btn {{#if targetedByMe}}active{{/if}}"
+                    data-action="cctTarget" data-tooltip aria-label="{{localize "CCT.Target"}}"></button>
+            {{/if}}
+            {{#if canExpand}}
+            <button type="button" class="inline-control combatant-control icon fa-solid fa-caret-down cct-expand-btn {{#if expanded}}active{{/if}}"
+                    data-action="cctExpand" data-tooltip aria-label="{{localize (ifThen expanded "CCT.Collapse" "CCT.Expand")}}"></button>
+            {{/if}}
+        </div>
+    </div>
+
+    {{!-- Expanded stat panel --}}
+    {{#if expanded}}
+    <div class="cct-panel">
+        <div class="cct-summary">
+            <div class="cct-sum" data-tooltip="{{localize "DND5E.ArmorClass"}}">
+                <span class="cct-label">{{localize "CCT.AC"}}</span><span class="cct-value">{{stats.ac}}</span>
+            </div>
+            <div class="cct-sum cct-sum-hp" data-tooltip="{{localize "DND5E.HitPoints"}}">
+                <span class="cct-label">{{localize "CCT.HP"}}</span>
+                <span class="cct-value">{{stats.hp.value}} / {{stats.hp.max}}</span>
+                {{#if stats.hp.temp}}<span class="cct-temp">+{{stats.hp.temp}}</span>{{/if}}
+            </div>
+            <div class="cct-sum" data-tooltip="{{stats.speedTooltip}}">
+                <span class="cct-label">{{localize "CCT.Speed"}}</span>
+                <span class="cct-value">{{stats.speed}}</span>
+                {{#if stats.speedExtra}}<span class="cct-sub">{{stats.speedExtra}}</span>{{/if}}
+            </div>
+        </div>
+        <div class="cct-summary cct-summary-2">
+            <div class="cct-sum" data-tooltip="{{localize "DND5E.Initiative"}}">
+                <span class="cct-label">{{localize "CCT.Init"}}</span><span class="cct-value">{{stats.init}}</span>
+            </div>
+            {{#if stats.passive}}
+            <div class="cct-sum" data-tooltip="{{localize "CCT.PassiveFull"}}">
+                <span class="cct-label">{{localize "CCT.Passive"}}</span><span class="cct-value">{{stats.passive}}</span>
+            </div>
+            {{/if}}
+            {{#if canEditHP}}
+            <input type="text" class="cct-hp-input" placeholder="± HP" data-tooltip="{{localize "CCT.HPInput"}}"
+                   aria-label="{{localize "CCT.HPInput"}}">
+            {{/if}}
+        </div>
+
+        <div class="cct-section-label">{{localize "CCT.Abilities"}}</div>
+        <div class="cct-grid cct-abilities">
+            {{#each stats.abilities}}
+            <button type="button" class="cct-box" data-action="cctCheck" data-ability="{{key}}" data-tooltip="{{checkTooltip}}">
+                <span class="cct-label">{{abbr}}</span>
+                <span class="cct-value">{{value}}</span>
+                <span class="cct-mod">{{mod}}</span>
+            </button>
+            {{/each}}
+        </div>
+
+        <div class="cct-section-label">{{localize "CCT.Saves"}}</div>
+        <div class="cct-grid cct-saves">
+            {{#each stats.abilities}}
+            <button type="button" class="cct-box {{#if proficient}}cct-prof{{/if}}" data-action="cctSave" data-ability="{{key}}"
+                    data-tooltip="{{saveTooltip}}{{#if proficient}} · {{localize "CCT.Proficient"}}{{/if}}">
+                <span class="cct-label">{{abbr}}</span>
+                <span class="cct-value">{{save}}</span>
+            </button>
+            {{/each}}
+        </div>
+
+        {{#if stats.slots.length}}
+        <div class="cct-section-label">{{localize "CCT.SpellSlots"}}</div>
+        <div class="cct-grid cct-slots">
+            {{#each stats.slots}}
+            <div class="cct-box {{#if empty}}cct-empty{{/if}}">
+                <span class="cct-label">{{label}}</span>
+                <span class="cct-value">{{value}}/{{max}}</span>
+            </div>
+            {{/each}}
+        </div>
+        {{/if}}
+
+        {{#if stats.ref}}
+        <div class="cct-section-label">{{localize "CCT.Ref.Title"}}</div>
+        <dl class="cct-ref">
+            {{#each stats.ref}}
+            <dt>{{label}}</dt><dd class="{{css}}">{{text}}</dd>
+            {{/each}}
+        </dl>
+        {{/if}}
+
+        {{#if stats.hasExtras}}
+        <div class="cct-extras">
+            {{#if stats.legact}}<span class="cct-chip" data-tooltip="{{localize "CCT.LegAct"}}"><i class="fa-solid fa-dragon" inert></i> {{stats.legact.value}}/{{stats.legact.max}}</span>{{/if}}
+            {{#if stats.legres}}<span class="cct-chip" data-tooltip="{{localize "CCT.LegRes"}}"><i class="fa-solid fa-shield-halved" inert></i> {{stats.legres.value}}/{{stats.legres.max}}</span>{{/if}}
+            {{#if stats.death}}<span class="cct-chip cct-death" data-tooltip="{{localize "CCT.DeathSaves"}}"><i class="fa-solid fa-heart-pulse" inert></i> <b class="ok">{{stats.death.success}}</b> / <b class="bad">{{stats.death.failure}}</b></span>{{/if}}
+            {{#if stats.exhaustion}}<span class="cct-chip" data-tooltip="{{localize "CCT.Exhaustion"}}"><i class="fa-solid fa-face-tired" inert></i> {{stats.exhaustion}}</span>{{/if}}
+        </div>
+        {{/if}}
+    </div>
+    {{/if}}
+</li>
+{{/inline}}

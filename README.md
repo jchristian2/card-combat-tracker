@@ -1,0 +1,48 @@
+# Card Combat Tracker
+
+Restyles the Foundry Combat Tracker as portrait cards, tuned for D&D 5e.
+
+## Install
+In Foundry's **Add-on Modules → Install Module**, paste this manifest URL:
+
+```
+MANIFEST_URL
+```
+
+- Round title in gold; each combatant is a card with a round portrait (ring colour = disposition).
+- Active combatant has a gold frame; the next one to act gets a **Next** badge (defeated are skipped).
+- Status effect icons, a "Concentrating: …" note, and an HP bar (GM, and players on their own combatants).
+- Who is targeting each creature (small portraits ringed in each user's colour); a target button on each card
+  (click = target only this, Shift-click = add). A card you target gets a red frame.
+- Caret button opens a stat panel: AC, HP (+temp), speed (plus fly/swim/etc.), initiative bonus, passive Perception,
+  six ability boxes (score + modifier, click to roll a check), six saving throws (proficient ones highlighted, click to roll),
+  spell slots, legendary actions/resistances, death saves at 0 HP, exhaustion. GM and owners get an HP box:
+  `5` or `-5` damages, `+5` heals, `=20` sets.
+- Defeated combatants move to a collapsible **Defeated (n)** section at the bottom.
+
+## Width
+- The sidebar widens to 400px while the Combat tab is open. Drag the tracker's left edge to resize (280–800px); double-click the edge to reset. Also a per-user setting, "Combat tracker width".
+- The popped-out tracker is resizable from its corner and remembers its size.
+
+## Settings (Configure Settings → Card Combat Tracker)
+- Hide NPC names from players: follow token nameplate (default), always hide unowned creatures, or never.
+- Placeholder name (default "Unknown Creature").
+- Hide NPC initiative from players (shows `?`).
+- Players can open stat panels (for actors they own/observe).
+- Show HP bars.
+
+Works by extending the system's own tracker class, so dnd5e features (initiative dialog, combatant groups) still work.
+Foundry v13–v14, dnd5e 5.x–6.x.
+
+## v2 features (each can be switched off in Configure Settings → Card Combat Tracker)
+- Action / Bonus / Reaction pips (GM and owners click to mark used; they reset at the start of that creature's turn).
+- Remaining rounds on status effect icons.
+- Clickable legendary action and resistance pips; a Lair Actions row at the lair's initiative (default 20).
+- Recharge abilities (e.g. Breath Weapon 5–6): click a ready one to mark it used, a used one to roll recharge.
+- Quick reference in the stat panel: CR, type, XP, immunities, resistances, vulnerabilities, condition immunities.
+- Turn timer on the active combatant; a Round Log of damage and healing (GM only unless allowed).
+- Party HP summary at the top.
+
+
+## License
+MIT. See [LICENSE](LICENSE).
