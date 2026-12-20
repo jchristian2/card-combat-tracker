@@ -325,7 +325,8 @@ function defineTracker(Base) {
         cctLegendary: CardCombatTracker.#onLegendary,
         cctRecharge: CardCombatTracker.#onRecharge,
         cctStartRound: CardCombatTracker.#onStartRound,
-        cctReinforce: CardCombatTracker.#onReinforce
+        cctReinforce: CardCombatTracker.#onReinforce,
+        cctSheet: CardCombatTracker.#onSheet
       }
     };
 
@@ -412,6 +413,9 @@ function defineTracker(Base) {
     async _prepareTurnContext(combat, combatant, index) {
       const turn = await super._prepareTurnContext(combat, combatant, index);
       const actor = combatant.actor;
+
+      // GM shortcut to a monster's stat block (its sheet; the token's own copy for unlinked tokens)
+      turn.canSheet = game.user.isGM && !!actor && !actor.hasPlayerOwner;
 
       // Names
       turn.showName = canSeeName(combatant);
@@ -597,6 +601,12 @@ function defineTracker(Base) {
       const actor = this.#combatantFrom(target)?.actor;
       if ( !actor?.isOwner ) return;
       return F.clickRecharge(actor, target.dataset.itemId);
+    }
+
+    static #onSheet(event, target) {
+      const actor = this.#combatantFrom(target)?.actor;
+      if ( !game.user.isGM || !actor ) return;
+      return actor.sheet.render({ force: true });
     }
 
     static #onReinforce() {
