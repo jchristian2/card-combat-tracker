@@ -110,7 +110,11 @@
         {{#if (or economy legendary)}}
         <div class="cct-economy">
             {{#each economy}}
+            {{#if @root.user.isGM}}
             <button type="button" class="cct-pill {{#if used}}used{{/if}}" data-action="cctEconomy" data-key="{{key}}" data-tooltip="{{tooltip}}">{{abbr}}</button>
+            {{else}}
+            <span class="cct-pill {{#if used}}used{{/if}}" data-tooltip="{{tooltip}}">{{abbr}}</span>
+            {{/if}}
             {{/each}}
             {{#if legendary.legact}}
             <span class="cct-pips" data-tooltip="{{legendary.legact.tooltip}}"><i class="fa-solid fa-dragon" inert></i>{{#each legendary.legact.pips}}<button type="button" class="cct-pip {{#if filled}}filled{{/if}}" data-action="cctLegendary" data-kind="legact" data-n="{{n}}"></button>{{/each}}</span>

@@ -66,7 +66,8 @@ const ECONOMY = [
 export function economyFor(combatant) {
   const used = combatant.getFlag(MODULE_ID, "economy") ?? {};
   return ECONOMY.map(e => ({ key: e.key, abbr: e.abbr, used: !!used[e.key],
-    tooltip: `${loc(`Economy.${e.lang}`)}: ${loc(used[e.key] ? "Economy.Used" : "Economy.Available")}` }));
+    tooltip: `${loc(`Economy.${e.lang}`)}: ${loc(used[e.key] ? "Economy.Used" : "Economy.Available")}`
+      + (game.user.isGM ? ` ${loc(used[e.key] ? "Economy.ClickRestore" : "Economy.ClickUse")}` : "") }));
 }
 
 export function toggleEconomy(combatant, key) {
@@ -79,13 +80,16 @@ function autoMarkEconomy(actor, activationType) {
   if ( !feature("economy") || !feature("autoEconomy") || !actor ) return;
   const key = { action: "action", bonus: "bonus", reaction: "reaction" }[activationType];
   if ( !key ) return;
-  for ( const combat of game.combats ) {
-    if ( !combat.started ) continue;
+  // Only the combat being run: active combats, plus the one this client is looking at
+  const combats = new Set(game.combats.filter(c => c.active && c.started));
+  if ( ui.combat?.viewed?.started ) combats.add(ui.combat.viewed);
+  for ( const combat of combats ) {
     const combatant = combat.combatants.find(c => (c.actor === actor) || (c.actor?.uuid === actor.uuid));
     if ( !combatant?.isOwner ) continue;
     const used = combatant.getFlag(MODULE_ID, "economy") ?? {};
     if ( used[key] ) continue;
-    combatant.setFlag(MODULE_ID, "economy", { ...used, [key]: true });
+    // Players can only change combatants in combats the server lets them touch; ignore refusals quietly
+    combatant.setFlag(MODULE_ID, "economy", { ...used, [key]: true }).catch(() => {});
   }
 }
 

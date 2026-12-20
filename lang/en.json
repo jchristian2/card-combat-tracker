@@ -61,8 +61,10 @@
       "Action": "Action",
       "Bonus": "Bonus Action",
       "Reaction": "Reaction",
-      "Used": "used (click to restore)",
-      "Available": "available (click to mark used)"
+      "Used": "used",
+      "Available": "available",
+      "ClickRestore": "(click to restore)",
+      "ClickUse": "(click to mark used)"
     },
     "Recharge": {
       "Charged": "{name} is ready. Click to mark it used.",
@@ -93,7 +95,7 @@
     "Feature": {
       "Economy": {
         "Name": "Feature: Action / Bonus / Reaction pips",
-        "Hint": "Clickable pips on each card (GM and owners). They reset at the start of that creature's turn."
+        "Hint": "Action, Bonus Action and Reaction pips on each card (GM and owners see them; only the GM can click them). They reset at the start of that creature's turn."
       },
       "Durations": {
         "Name": "Feature: Effect durations",

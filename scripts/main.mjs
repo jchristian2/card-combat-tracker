@@ -538,7 +538,7 @@ function defineTracker(Base) {
 
     static #onEconomy(event, target) {
       const combatant = this.#combatantFrom(target);
-      if ( !combatant || !(game.user.isGM || combatant.isOwner) ) return;
+      if ( !combatant || !game.user.isGM ) return; // manual changes are GM only
       return F.toggleEconomy(combatant, target.dataset.key);
     }
 
