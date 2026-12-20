@@ -23,7 +23,8 @@ export const FEATURES = {
   onDeck: "OnDeck",
   turnStats: "TurnStats",
   reinforce: "Reinforce",
-  initPrompt: "InitPrompt"
+  initPrompt: "InitPrompt",
+  skipDefeated: "SkipDefeated"
 };
 
 const loc = (key, data) => data ? game.i18n.format(`CCT.${key}`, data) : game.i18n.localize(`CCT.${key}`);
@@ -587,7 +588,8 @@ const needsRoll = combat => combat.combatants.filter(c => !c.isDefeated && !Numb
 
 /** Clear initiative for everyone and enter the rolling phase. */
 async function startRolling(combat) {
-  const updates = combat.combatants.map(c => ({ _id: c.id, initiative: null }));
+  // Defeated creatures sit the round out: keep their old initiative so they aren't asked to roll
+  const updates = combat.combatants.filter(c => !c.isDefeated).map(c => ({ _id: c.id, initiative: null }));
   await combat.update({ [`flags.${MODULE_ID}.rolling`]: combat.round }, { cctStartRound: true });
   await combat.updateEmbeddedDocuments("Combatant", updates);
 }
@@ -605,10 +607,44 @@ export async function finishRolling(combat) {
   finishing = true;
   try {
     combat.setupTurns?.();
-    await combat.update({ turn: 0, [`flags.${MODULE_ID}.-=rolling`]: null }, { cctStartRound: true });
+    const first = Math.max(0, combat.turns.findIndex(c => !c.isDefeated));
+    await combat.update({ turn: first, [`flags.${MODULE_ID}.-=rolling`]: null }, { cctStartRound: true });
     await onNewTurn(combat);
   } finally {
     finishing = false;
+  }
+}
+
+/* -------------------------------------------- */
+/*  Defeated creatures leave the turn order      */
+/* -------------------------------------------- */
+
+/**
+ * With "Skip defeated creatures" on, turns pass over defeated combatants (core's skipDefeated, forced on)
+ * and the Roll All / Roll NPCs buttons leave them out.
+ */
+export function patchCombatForDefeated() {
+  const proto = CONFIG.Combat.documentClass.prototype;
+  let owner = proto;
+  let desc;
+  while ( owner && !(desc = Object.getOwnPropertyDescriptor(owner, "settings")) ) owner = Object.getPrototypeOf(owner);
+  if ( desc?.get ) {
+    Object.defineProperty(proto, "settings", {
+      configurable: true,
+      get() {
+        const s = desc.get.call(this);
+        return (feature("skipDefeated") && s && !s.skipDefeated) ? { ...s, skipDefeated: true } : s;
+      }
+    });
+  }
+  for ( const filter of [{ method: "rollAll", test: () => true }, { method: "rollNPC", test: c => c.isNPC }] ) {
+    const original = proto[filter.method];
+    if ( typeof original !== "function" ) continue;
+    proto[filter.method] = async function(options = {}) {
+      if ( !feature("skipDefeated") ) return original.call(this, options);
+      const ids = this.combatants.filter(c => c.isOwner && (c.initiative === null) && !c.isDefeated && filter.test(c)).map(c => c.id);
+      return this.rollInitiative(ids, options);
+    };
   }
 }
 

@@ -661,6 +661,7 @@ const savePopoutSize = foundry.utils.debounce(size => game.settings.set(MODULE_I
 Hooks.once("init", () => {
   registerSettings();
   F.registerFeatureHooks();
+  Hooks.once("setup", () => F.patchCombatForDefeated());
   C.registerClockHooks();
   registerInitPromptHooks();
   applySidebarWidth();

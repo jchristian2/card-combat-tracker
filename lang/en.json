@@ -180,6 +180,10 @@
       "InitPrompt": {
         "Name": "Feature: Initiative prompt in chat",
         "Hint": "When combat starts (and each round if initiative is re-rolled every round), each player character gets a private chat card with its portrait, a chime and a Roll Initiative button. Only that character's owners and the GM see it. Rolling from the card or the tracker updates the card."
+      },
+      "SkipDefeated": {
+        "Name": "Skip defeated creatures",
+        "Hint": "Defeated creatures are left out of the turn order: turns pass over them, they don't re-roll initiative each round, and the Roll All / Roll NPCs buttons skip them. On by default."
       }
     },
     "Difficulty": {
