@@ -16,7 +16,12 @@ export const FEATURES = {
   partyHP: "PartyHP",
   difficulty: "Difficulty",
   rerollInit: "RerollInit",
-  autoEconomy: "AutoEconomy"
+  autoEconomy: "AutoEconomy",
+  countdown: "Countdown",
+  nudges: "Nudges",
+  outOfTime: "OutOfTime",
+  onDeck: "OnDeck",
+  turnStats: "TurnStats"
 };
 
 const loc = (key, data) => data ? game.i18n.format(`CCT.${key}`, data) : game.i18n.localize(`CCT.${key}`);
@@ -300,6 +305,18 @@ export { formatElapsed };
 /** On each new turn: stamp the timer and reset the new combatant's action economy. */
 async function onNewTurn(combat, previous, current) {
   if ( !isActiveGM() ) return;
+  // Record how long the previous turn took (for end-of-combat stats)
+  const turnTimeUpdate = {};
+  const prevStart = combat.getFlag(MODULE_ID, "turnStart");
+  const prevId = previous?.combatantId;
+  if ( feature("turnStats") && prevStart && prevId && combat.combatants.has(prevId) ) {
+    const secs = Math.round((Date.now() - prevStart) / 1000);
+    if ( (secs >= 1) && (secs < 3600) ) {
+      const list = [...(combat.getFlag(MODULE_ID, `turnTimes.${prevId}`) ?? []), secs];
+      turnTimeUpdate[`flags.${MODULE_ID}.turnTimes.${prevId}`] = list;
+    }
+  }
+  if ( !foundry.utils.isEmpty(turnTimeUpdate) ) await combat.update(turnTimeUpdate, { cctStartRound: true });
   // A new round with per-round initiative: clear everyone's initiative and wait for rolls
   if ( feature("rerollInit") && previous && current && (current.round > (previous.round ?? 0))
     && (current.round > 1) ) return startRolling(combat);

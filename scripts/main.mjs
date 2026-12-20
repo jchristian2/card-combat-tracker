@@ -6,6 +6,7 @@
  */
 
 import * as F from "./features.mjs";
+import * as C from "./clock.mjs";
 
 const MODULE_ID = "card-combat-tracker";
 const TEMPLATE = `modules/${MODULE_ID}/templates/tracker.hbs`;
@@ -73,6 +74,7 @@ function registerSettings() {
     onChange: applySidebarWidth
   });
   F.registerFeatureSettings(rerender);
+  C.registerClockSettings(rerender);
   game.settings.register(MODULE_ID, "popoutSize", {
     scope: "client", config: false, type: Object, default: {}
   });
@@ -429,7 +431,11 @@ function defineTracker(Base) {
       // Turn timer on the active combatant
       if ( F.feature("timer") && turn.active && combat.started ) {
         const start = F.turnStartFor(combat);
-        if ( start ) turn.timer = { start, text: F.formatElapsed(Date.now() - start) };
+        if ( start ) {
+          const limit = C.turnLimitFor(combatant);
+          turn.timer = { start, limit, text: F.formatElapsed(limit ? Math.max(0, (limit * 1000) - (Date.now() - start)) : Date.now() - start),
+            tooltip: loc(limit ? "Clock.CountdownTip" : "Timer", { time: F.formatElapsed(limit * 1000) }) };
+        }
       }
 
       // Concentration note
@@ -601,6 +607,7 @@ const savePopoutSize = foundry.utils.debounce(size => game.settings.set(MODULE_I
 Hooks.once("init", () => {
   registerSettings();
   F.registerFeatureHooks();
+  C.registerClockHooks();
   applySidebarWidth();
   const Base = CONFIG.ui.combat ?? foundry.applications.sidebar.tabs.CombatTracker;
   CONFIG.ui.combat = defineTracker(Base);
@@ -622,7 +629,7 @@ Hooks.on("updateToken", (doc, changes) => {
   }
 });
 Hooks.on("canvasReady", () => debouncedRender());
-Hooks.once("ready", () => F.startTimerLoop());
+Hooks.once("ready", () => C.startClockLoop());
 // Item uses (recharge) and world time (effect durations) changes
 for ( const hook of ["updateItem", "createItem", "deleteItem"] ) {
   Hooks.on(hook, item => { if ( actorInViewedCombat(item.parent) ) debouncedRender(); });

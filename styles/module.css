@@ -538,3 +538,14 @@ body.cct-resizing #sidebar-content { transition: none; }
 
 /* Player pips are display-only */
 .cct .cct-card span.cct-pill { display: inline-block; cursor: default; }
+
+/* Turn clock */
+.cct .cct-timer.cct-t-warn { color: #f0cf6a; background: rgba(214, 165, 49, 0.2); }
+.cct .cct-timer.cct-t-danger { color: #ff7b78; background: rgba(224, 82, 79, 0.22); }
+.cct .cct-timer.cct-t-out { color: #fff; background: #c43c39; }
+.cct .combat-tracker .combatant.cct-card.cct-outoftime { animation: cct-flash 0.9s ease-in-out infinite; }
+@keyframes cct-flash { 50% { box-shadow: 0 0 14px 2px rgba(224, 82, 79, 0.85); border-color: #e0524f; } }
+.cct-chat-ping { margin: 0; font-weight: 700; }
+.cct-stats h3 { margin: 0 0 4px; }
+.cct-stats table { width: 100%; font-size: 12px; }
+.cct-stats ul { margin: 6px 0 0; padding-left: 16px; }

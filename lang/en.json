@@ -148,6 +148,26 @@
       "AutoEconomy": {
         "Name": "Feature: Mark action pips automatically",
         "Hint": "When a creature uses an item, spell or feature from its sheet, mark its Action, Bonus Action or Reaction pip based on the cost. Reactions count on other creatures' turns too. You can still click pips by hand. Needs the Action / Bonus / Reaction pips feature on."
+      },
+      "Countdown": {
+        "Name": "Feature: Turn countdown",
+        "Hint": "Player characters' turn timers count down from the turn time limit, turning yellow at half time and red near the end. Needs the Turn timer feature on."
+      },
+      "Nudges": {
+        "Name": "Feature: Turn nudges",
+        "Hint": "A soft chime for the player and a chat ping (\"Bjorn, you're up!\") when their turn starts, and again when time is running low."
+      },
+      "OutOfTime": {
+        "Name": "Feature: Out-of-time action",
+        "Hint": "What happens when a player's countdown hits zero (see the setting below). Nothing happens while the game is paused."
+      },
+      "OnDeck": {
+        "Name": "Feature: On-deck alert",
+        "Hint": "Tell the next player they're up after the current turn, so they can plan ahead."
+      },
+      "TurnStats": {
+        "Name": "Feature: Turn-time stats",
+        "Hint": "When combat ends, whisper the GM each player's average and longest turn, with fun awards like Fastest Blade."
       }
     },
     "Difficulty": {
@@ -178,6 +198,40 @@
       "StartNow": "Start round now",
       "YourRoll": "Click the d20 on your card",
       "Waiting": "Waiting for initiative rolls. The GM can press \"Start round now\" on the tracker."
+    },
+    "Clock": {
+      "Speaker": "Combat Tracker",
+      "CountdownTip": "Time left this turn (limit {time})",
+      "YoureUp": "{name}, you're up!",
+      "YoureUpLimit": "{name}, you're up! You have {time}.",
+      "Low": "{name}: {seconds} seconds left!",
+      "OnDeck": "You're on deck: {name} goes after {current}.",
+      "OutWarn": "{name} is out of time.",
+      "OutEnd": "{name} ran out of time and takes the Dodge action.",
+      "StatsTitle": "Turn times",
+      "MonsterAvg": "Monsters averaged {time} per turn.",
+      "Col": {
+        "Name": "Character",
+        "Turns": "Turns",
+        "Avg": "Average",
+        "Longest": "Longest"
+      },
+      "Award": {
+        "Fastest": "Fastest Blade",
+        "Thinker": "Deep Thinker",
+        "Marathon": "Marathon Turn"
+      },
+      "TurnLimit": {
+        "Name": "Turn time limit (seconds)",
+        "Hint": "How long a player character's turn should take. 0 turns the countdown off. Monsters are never timed."
+      },
+      "OutOfTime": {
+        "Name": "When a player runs out of time",
+        "Hint": "Needs \"Feature: Out-of-time action\" on. The card always flashes.",
+        "Flash": "Just flash the card",
+        "Warn": "Flash and warn the GM",
+        "End": "End the turn automatically (the character takes the Dodge action)"
+      }
     }
   }
 }

@@ -43,6 +43,14 @@ Foundry v13–v14, dnd5e 5.x–6.x.
 - Turn timer on the active combatant; a Round Log of damage and healing (GM only unless allowed).
 - Party HP summary at the top.
 
+## Turn clock (each piece has its own toggle)
+- Countdown: player characters get a visible countdown (Turn time limit setting, default 60 seconds; 0 turns it off). It goes yellow at half time and red when time is low. Monsters keep the plain timer.
+- Nudges: a chime for the player and a chat ping when their turn starts and when time is running low.
+- Out of time: the card flashes, and the "When time runs out" setting picks what else happens: nothing, a warning to the GM, or ending the turn automatically with the Dodge action.
+- On deck: the next player gets a heads-up when the turn before theirs starts.
+- Turn stats: when a combat is deleted, the GM gets a whispered table of turn times with awards (Fastest Blade, Deep Thinker, Marathon Turn).
+- Alerts and auto-end don't fire while the game is paused.
+
 
 ## License
 MIT. See [LICENSE](LICENSE).
