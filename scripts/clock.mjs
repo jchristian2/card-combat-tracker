@@ -47,7 +47,7 @@ export function turnLimitFor(combatant) {
 
 const lowThreshold = limit => Math.max(5, Math.round(limit * 0.25));
 
-function chime() {
+export function chime() {
   const helper = foundry.audio?.AudioHelper ?? globalThis.AudioHelper;
   helper?.play({ src: CHIME, volume: 0.6, autoplay: true, loop: false }, false);
 }

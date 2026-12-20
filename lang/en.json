@@ -176,6 +176,10 @@
       "Reinforce": {
         "Name": "Feature: Add reinforcements (GM only)",
         "Hint": "A button by the encounter rating that lets you add more creatures mid-fight: pick them from the Actors sidebar or a compendium, see the new difficulty, then place hostile tokens near the fight, add them to the combat and roll their initiative."
+      },
+      "InitPrompt": {
+        "Name": "Feature: Initiative prompt in chat",
+        "Hint": "When combat starts (and each round if initiative is re-rolled every round), each player character gets a private chat card with its portrait, a chime and a Roll Initiative button. Only that character's owners and the GM see it. Rolling from the card or the tracker updates the card."
       }
     },
     "Difficulty": {
@@ -258,6 +262,12 @@
       "NoScene": "There's no scene to place the reinforcements on. Open the combat's scene first.",
       "Failed": "Couldn't add the reinforcements. See the console for details.",
       "Done": "Added {n} reinforcements to the combat."
+    },
+    "InitPrompt": {
+      "Prompt": "{name}, roll initiative!",
+      "Button": "Roll Initiative",
+      "Rolled": "{name} rolled initiative:",
+      "Gone": "This combat has ended."
     }
   }
 }

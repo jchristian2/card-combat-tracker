@@ -576,3 +576,9 @@ body.cct-resizing #sidebar-content { transition: none; }
 .cct-reinforce-dialog .cct-diff-moderate, .cct-reinforce-dialog .cct-diff-medium { border-left-color: #d6a531; }
 .cct-reinforce-dialog .cct-diff-high, .cct-reinforce-dialog .cct-diff-hard { border-left-color: #e07a3a; }
 .cct-reinforce-dialog .cct-diff-deadly { border-left-color: #e0524f; }
+
+/* Initiative prompt chat card */
+.cct-init-card p { margin: 0 0 6px; }
+.cct-init-card .cct-init-roll { width: 100%; }
+.cct-init-card.cct-init-done p { margin: 0; }
+.cct-init-card .cct-init-result { font-size: 1.3em; margin-left: 4px; }

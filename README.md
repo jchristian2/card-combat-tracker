@@ -48,6 +48,11 @@ Foundry v13–v14, dnd5e 5.x–6.x.
 - The picker previews the encounter rating before and after. Adding places hostile tokens next to the enemies already in the fight (or the scene centre), adds them to the combat and rolls their initiative. Tick "Add them hidden" to bring them in unseen.
 - Compendium creatures are imported into the world once. Several copies of a linked creature are added as unlinked tokens so they don't share hit points.
 
+## Initiative prompt (own toggle)
+- When a combat starts, every player character that hasn't rolled gets a chat card with its portrait, a chime and a Roll Initiative button. With "Re-roll initiative every round" on, everyone gets a new card each round.
+- Each card is whispered only to that character's owners and the GM.
+- Rolling from the card, the tracker or anywhere else turns the card into the result.
+
 ## Turn clock (each piece has its own toggle)
 - Countdown: player characters get a visible countdown (Turn time limit setting, default 60 seconds; 0 turns it off). It goes yellow at half time and red when time is low. Monsters keep the plain timer.
 - Nudges: a chime for the player and a chat ping when their turn starts and when time is running low.

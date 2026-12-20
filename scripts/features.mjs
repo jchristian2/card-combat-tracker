@@ -22,7 +22,8 @@ export const FEATURES = {
   outOfTime: "OutOfTime",
   onDeck: "OnDeck",
   turnStats: "TurnStats",
-  reinforce: "Reinforce"
+  reinforce: "Reinforce",
+  initPrompt: "InitPrompt"
 };
 
 const loc = (key, data) => data ? game.i18n.format(`CCT.${key}`, data) : game.i18n.localize(`CCT.${key}`);

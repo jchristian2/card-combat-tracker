@@ -8,6 +8,7 @@
 import * as F from "./features.mjs";
 import * as C from "./clock.mjs";
 import { openReinforcements } from "./reinforce.mjs";
+import { registerInitPromptHooks } from "./initprompt.mjs";
 
 const MODULE_ID = "card-combat-tracker";
 const TEMPLATE = `modules/${MODULE_ID}/templates/tracker.hbs`;
@@ -630,6 +631,7 @@ Hooks.once("init", () => {
   registerSettings();
   F.registerFeatureHooks();
   C.registerClockHooks();
+  registerInitPromptHooks();
   applySidebarWidth();
   const Base = CONFIG.ui.combat ?? foundry.applications.sidebar.tabs.CombatTracker;
   CONFIG.ui.combat = defineTracker(Base);
