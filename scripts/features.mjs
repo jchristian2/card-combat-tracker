@@ -390,9 +390,10 @@ const flushLog = foundry.utils.debounce(() => {
   }).catch(err => console.error(`${MODULE_ID} | round log`, err));
 }, 250);
 
-function onActorHP(actor, changes) {
+function onActorHP(actor, changes, options = {}) {
   if ( !foundry.utils.hasProperty(changes, "system.attributes.hp") ) return;
-  const before = hpCache.get(actor.uuid);
+  // HP before the change: sent along with the update by whoever made it, else this client's cache
+  const before = Number.isFinite(options.cctHpBefore) ? options.cctHpBefore : hpCache.get(actor.uuid);
   const after = hpTotal(actor);
   hpCache.set(actor.uuid, after);
   if ( !feature("roundLog") || !isActiveGM() ) return;
@@ -475,7 +476,13 @@ export function registerFeatureHooks() {
       return false;
     }
   });
-  Hooks.on("updateActor", (actor, changes) => onActorHP(actor, changes));
+  Hooks.on("preUpdateActor", (actor, changes, options) => {
+    if ( foundry.utils.hasProperty(changes, "system.attributes.hp") ) {
+      const hp = hpTotal(actor);
+      if ( hp !== null ) options.cctHpBefore = hp;
+    }
+  });
+  Hooks.on("updateActor", (actor, changes, options) => onActorHP(actor, changes, options));
   Hooks.on("deleteCombat", combat => { pending = pending.filter(e => e.combat !== combat); });
 }
 
