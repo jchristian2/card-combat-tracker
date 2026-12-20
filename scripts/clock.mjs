@@ -88,10 +88,19 @@ function displayName(combatant) {
 
 const lastPing = new Map();
 
+/** Remove a Dodge that the out-of-time action applied. */
+async function clearAutoDodge(combatant) {
+  if ( !combatant?.getFlag(MODULE_ID, "autoDodge") ) return;
+  await combatant.actor?.toggleStatusEffect("dodging", { active: false }).catch(() => {});
+  await combatant.unsetFlag(MODULE_ID, "autoDodge").catch(() => {});
+}
+
 function onTurnStarted(combat) {
   if ( !combat.started || isRolling(combat) ) return;
   const current = combat.combatant;
   if ( !current ) return;
+  // A Dodge lasts until the start of the creature's next turn
+  if ( isActiveGM() ) clearAutoDodge(current);
   // Starting a combat fires both combatStart and combatTurnChange: only announce a turn once
   const key = `${combat.round}.${combat.turn}.${current.id}`;
   const last = lastPing.get(combat.id);
@@ -183,8 +192,10 @@ async function checkEvents() {
 
 async function autoEndTurn(combat, combatant) {
   const actor = combatant.actor;
-  if ( actor && CONFIG.statusEffects.some(s => s.id === "dodging") ) {
+  if ( actor && CONFIG.statusEffects.some(s => s.id === "dodging") && !actor.statuses.has("dodging") ) {
     await actor.toggleStatusEffect("dodging", { active: true }).catch(() => {});
+    // Remember it was ours, so it can be cleared when the Dodge ends (the start of their next turn)
+    await combatant.setFlag(MODULE_ID, "autoDodge", true).catch(() => {});
   }
   await ChatMessage.implementation.create({ speaker: speaker(combatant),
     content: `<p class="cct-chat-ping"><i class="fa-solid fa-hourglass-end"></i> ${
@@ -271,5 +282,11 @@ export function registerClockHooks() {
     if ( options?.cctResume ) return;
     if ( foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.turnStart`) ) onTurnStarted(combat);
   });
-  Hooks.on("preDeleteCombat", combat => { postTurnStats(combat); });
+  Hooks.on("preDeleteCombat", combat => {
+    postTurnStats(combat);
+    // Combat is over: drop any Dodge the clock applied
+    if ( isActiveGM() ) for ( const c of combat.combatants ) {
+      if ( c.getFlag(MODULE_ID, "autoDodge") ) c.actor?.toggleStatusEffect("dodging", { active: false }).catch(() => {});
+    }
+  });
 }
