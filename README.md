@@ -43,6 +43,11 @@ Foundry v13–v14, dnd5e 5.x–6.x.
 - Turn timer on the active combatant; a Round Log of damage and healing (GM only unless allowed).
 - Party HP summary at the top.
 
+## Reinforcements (GM only, own toggle)
+- The crowd button on the Encounter bar (or an "Add reinforcements" button when there are no monsters yet) opens a picker. Choose NPCs from the list or drag them in from the Actors sidebar or a compendium, and set how many of each.
+- The picker previews the encounter rating before and after. Adding places hostile tokens next to the enemies already in the fight (or the scene centre), adds them to the combat and rolls their initiative. Tick "Add them hidden" to bring them in unseen.
+- Compendium creatures are imported into the world once. Several copies of a linked creature are added as unlinked tokens so they don't share hit points.
+
 ## Turn clock (each piece has its own toggle)
 - Countdown: player characters get a visible countdown (Turn time limit setting, default 60 seconds; 0 turns it off). It goes yellow at half time and red when time is low. Monsters keep the plain timer.
 - Nudges: a chime for the player and a chat ping when their turn starts and when time is running low.

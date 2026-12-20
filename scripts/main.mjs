@@ -7,6 +7,7 @@
 
 import * as F from "./features.mjs";
 import * as C from "./clock.mjs";
+import { openReinforcements } from "./reinforce.mjs";
 
 const MODULE_ID = "card-combat-tracker";
 const TEMPLATE = `modules/${MODULE_ID}/templates/tracker.hbs`;
@@ -322,7 +323,8 @@ function defineTracker(Base) {
         cctEconomy: CardCombatTracker.#onEconomy,
         cctLegendary: CardCombatTracker.#onLegendary,
         cctRecharge: CardCombatTracker.#onRecharge,
-        cctStartRound: CardCombatTracker.#onStartRound
+        cctStartRound: CardCombatTracker.#onStartRound,
+        cctReinforce: CardCombatTracker.#onReinforce
       }
     };
 
@@ -370,6 +372,7 @@ function defineTracker(Base) {
 
       // Encounter difficulty (never prepared for players)
       if ( game.user.isGM && F.feature("difficulty") ) context.difficulty = F.encounterDifficulty(combat);
+      context.reinforce = game.user.isGM && !!combat && F.feature("reinforce");
 
       // Round log
       if ( F.feature("roundLog") && (game.user.isGM || setting("roundLogPlayers")) ) {
@@ -572,6 +575,11 @@ function defineTracker(Base) {
       const actor = this.#combatantFrom(target)?.actor;
       if ( !actor?.isOwner ) return;
       return F.clickRecharge(actor, target.dataset.itemId);
+    }
+
+    static #onReinforce() {
+      if ( !game.user.isGM || !this.viewed ) return;
+      return openReinforcements(this.viewed);
     }
 
     static #onStartRound() {

@@ -21,7 +21,8 @@ export const FEATURES = {
   nudges: "Nudges",
   outOfTime: "OutOfTime",
   onDeck: "OnDeck",
-  turnStats: "TurnStats"
+  turnStats: "TurnStats",
+  reinforce: "Reinforce"
 };
 
 const loc = (key, data) => data ? game.i18n.format(`CCT.${key}`, data) : game.i18n.localize(`CCT.${key}`);
@@ -514,7 +515,7 @@ function characterLevel(actor) {
 }
 
 /** Work out encounter difficulty from hostile XP against the party. GM only. */
-export function encounterDifficulty(combat) {
+export function encounterDifficulty(combat, extra = []) {
   if ( !game.user.isGM ) return null;
   const levels = [];
   const monsters = [];
@@ -530,6 +531,8 @@ export function encounterDifficulty(combat) {
     if ( !hostile || a.hasPlayerOwner ) continue;
     monsters.push({ xp: Number(a.system?.details?.xp?.value) || 0, defeated: c.isDefeated });
   }
+  // Creatures not in the combat yet (the reinforcements preview)
+  for ( const m of extra ) monsters.push({ xp: Number(m.xp) || 0, defeated: false });
   if ( !monsters.length ) return null;
   const total = monsters.reduce((t, m) => t + m.xp, 0);
   const remaining = monsters.filter(m => !m.defeated).reduce((t, m) => t + m.xp, 0);

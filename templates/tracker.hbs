@@ -5,7 +5,12 @@
         <span class="cct-label">{{localize "CCT.Difficulty.Label"}}</span>
         <span class="cct-diff-value">{{difficulty.label}}</span>
         <span class="cct-diff-xp">{{difficulty.total}} XP</span>
+        {{#if reinforce}}<button type="button" class="inline-control icon fa-solid fa-people-group cct-reinforce-btn" data-action="cctReinforce" data-tooltip="{{localize "CCT.Reinforce.Title"}}" aria-label="{{localize "CCT.Reinforce.Title"}}"></button>{{/if}}
         <i class="fa-solid fa-eye-slash cct-gm-only" data-tooltip="{{localize "CCT.Difficulty.GMOnly"}}"></i>
+    </li>
+    {{else if reinforce}}
+    <li class="cct-reinforce-row">
+        <button type="button" class="cct-reinforce-wide" data-action="cctReinforce"><i class="fa-solid fa-people-group" inert></i> {{localize "CCT.Reinforce.Title"}}</button>
     </li>
     {{/if}}{{/if}}
 

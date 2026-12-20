@@ -172,6 +172,10 @@
       "TurnStats": {
         "Name": "Feature: Turn-time stats",
         "Hint": "When combat ends, whisper the GM each player's average and longest turn, with fun awards like Fastest Blade."
+      },
+      "Reinforce": {
+        "Name": "Feature: Add reinforcements (GM only)",
+        "Hint": "A button by the encounter rating that lets you add more creatures mid-fight: pick them from the Actors sidebar or a compendium, see the new difficulty, then place hostile tokens near the fight, add them to the combat and roll their initiative."
       }
     },
     "Difficulty": {
@@ -236,6 +240,24 @@
         "Warn": "Flash and warn the GM",
         "End": "End the turn automatically (the character takes the Dodge action)"
       }
+    },
+    "Reinforce": {
+      "Title": "Add reinforcements",
+      "Intro": "Pick creatures from the list, or drag them in from the Actors sidebar or a compendium. Set how many of each.",
+      "Choose": "Choose an NPC…",
+      "AddRow": "Add",
+      "Drop": "Drop actors here",
+      "Hidden": "Add them hidden from players",
+      "Count": "How many",
+      "Remove": "Remove",
+      "Now": "Current encounter:",
+      "Adding": "+{n} creatures, {xp} XP",
+      "Confirm": "Add to combat",
+      "Cancel": "Cancel",
+      "NotActor": "Only actors can be added as reinforcements.",
+      "NoScene": "There's no scene to place the reinforcements on. Open the combat's scene first.",
+      "Failed": "Couldn't add the reinforcements. See the console for details.",
+      "Done": "Added {n} reinforcements to the combat."
     }
   }
 }
