@@ -142,6 +142,10 @@
       "RerollInit": {
         "Name": "Feature: Re-roll initiative every round",
         "Hint": "At the start of each new round everyone's initiative is cleared. Players roll their own with the d20 on their card; the GM rolls NPCs with the header buttons. Turns wait until everyone has rolled or the GM presses Start round now. Off by default."
+      },
+      "AutoEconomy": {
+        "Name": "Feature: Mark action pips automatically",
+        "Hint": "When a creature uses an item, spell or feature from its sheet, mark its Action, Bonus Action or Reaction pip based on the cost. Reactions count on other creatures' turns too. You can still click pips by hand. Needs the Action / Bonus / Reaction pips feature on."
       }
     },
     "Difficulty": {

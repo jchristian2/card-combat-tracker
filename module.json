@@ -2,7 +2,7 @@
   "id": "card-combat-tracker",
   "title": "Card Combat Tracker",
   "description": "Restyles the Combat Tracker as portrait cards: highlighted active combatant, a Next badge, status icons, who-is-targeting-whom, an expandable stat panel (AC, HP, speed, abilities, saves, spell slots and more for D&D 5e) and a collapsible Defeated section. Hides NPC names from players.",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "authors": [
     {
       "name": "Jason Christian"

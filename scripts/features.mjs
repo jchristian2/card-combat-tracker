@@ -15,7 +15,8 @@ export const FEATURES = {
   roundLog: "RoundLog",
   partyHP: "PartyHP",
   difficulty: "Difficulty",
-  rerollInit: "RerollInit"
+  rerollInit: "RerollInit",
+  autoEconomy: "AutoEconomy"
 };
 
 const loc = (key, data) => data ? game.i18n.format(`CCT.${key}`, data) : game.i18n.localize(`CCT.${key}`);
@@ -71,6 +72,21 @@ export function economyFor(combatant) {
 export function toggleEconomy(combatant, key) {
   const used = combatant.getFlag(MODULE_ID, "economy") ?? {};
   return combatant.setFlag(MODULE_ID, "economy", { ...used, [key]: !used[key] });
+}
+
+/** Mark a pip used when a creature uses something that costs an action, bonus action or reaction. */
+function autoMarkEconomy(actor, activationType) {
+  if ( !feature("economy") || !feature("autoEconomy") || !actor ) return;
+  const key = { action: "action", bonus: "bonus", reaction: "reaction" }[activationType];
+  if ( !key ) return;
+  for ( const combat of game.combats ) {
+    if ( !combat.started ) continue;
+    const combatant = combat.combatants.find(c => (c.actor === actor) || (c.actor?.uuid === actor.uuid));
+    if ( !combatant?.isOwner ) continue;
+    const used = combatant.getFlag(MODULE_ID, "economy") ?? {};
+    if ( used[key] ) continue;
+    combatant.setFlag(MODULE_ID, "economy", { ...used, [key]: true });
+  }
 }
 
 /* -------------------------------------------- */
@@ -394,6 +410,14 @@ export function partySummary(combat) {
 /* -------------------------------------------- */
 
 export function registerFeatureHooks() {
+  // dnd5e 4.x and later: activities. dnd5e 3.x: items.
+  Hooks.on("dnd5e.postUseActivity", activity => {
+    autoMarkEconomy(activity?.actor ?? activity?.item?.actor, activity?.activation?.type);
+  });
+  Hooks.on("dnd5e.useItem", item => {
+    if ( item?.system?.activities ) return; // handled by postUseActivity
+    autoMarkEconomy(item?.actor, item?.system?.activation?.type);
+  });
   Hooks.on("combatStart", combat => onNewTurn(combat));
   Hooks.on("combatTurnChange", (combat, previous, current) => onNewTurn(combat, previous, current));
   Hooks.on("updateCombatant", (combatant, changes) => {

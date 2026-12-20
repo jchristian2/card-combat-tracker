@@ -35,7 +35,7 @@ Works by extending the system's own tracker class, so dnd5e features (initiative
 Foundry v13–v14, dnd5e 5.x–6.x.
 
 ## v2 features (each can be switched off in Configure Settings → Card Combat Tracker)
-- Action / Bonus / Reaction pips (GM and owners click to mark used; they reset at the start of that creature's turn).
+- Action / Bonus / Reaction pips (GM and owners click to mark used; they reset at the start of that creature's turn). With "Mark action pips automatically" on, using an item, spell or feature marks the matching pip by its activation cost (reactions count off-turn too).
 - Remaining rounds on status effect icons.
 - Clickable legendary action and resistance pips; a Lair Actions row at the lair's initiative (default 20).
 - Recharge abilities (e.g. Breath Weapon 5–6): click a ready one to mark it used, a used one to roll recharge.
