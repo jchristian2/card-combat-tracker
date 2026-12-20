@@ -445,7 +445,9 @@ function defineTracker(Base) {
         const start = F.turnStartFor(combat);
         if ( start ) {
           const limit = C.turnLimitFor(combatant);
-          turn.timer = { start, limit, text: F.formatElapsed(limit ? Math.max(0, (limit * 1000) - (Date.now() - start)) : Date.now() - start),
+          const now = F.clockNow(combat);
+          const paused = combat.getFlag(F.MODULE_ID, "pausedAt") ? now : "";
+          turn.timer = { start, limit, paused, text: F.formatElapsed(limit ? Math.max(0, (limit * 1000) - (now - start)) : now - start),
             tooltip: loc(limit ? "Clock.CountdownTip" : "Timer", { time: F.formatElapsed(limit * 1000) }) };
         }
       }

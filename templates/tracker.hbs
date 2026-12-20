@@ -98,7 +98,7 @@
             <strong class="name" title="{{name}}">{{name}}</strong>
             {{#if isNext}}<span class="cct-next-badge">{{localize "CCT.Next"}}</span>{{/if}}
             {{#if hidden}}<i class="fa-solid fa-eye-slash cct-hidden-flag" inert></i>{{/if}}
-            {{#if timer}}<span class="cct-timer" data-start="{{timer.start}}" data-limit="{{timer.limit}}" data-tooltip="{{timer.tooltip}}"><i class="fa-solid fa-stopwatch" inert></i><span>{{timer.text}}</span></span>{{/if}}
+            {{#if timer}}<span class="cct-timer" data-start="{{timer.start}}" data-limit="{{timer.limit}}" data-paused="{{timer.paused}}" data-tooltip="{{timer.tooltip}}"><i class="fa-solid fa-stopwatch" inert></i><span>{{timer.text}}</span></span>{{/if}}
         </div>
 
         {{#if hpBar}}

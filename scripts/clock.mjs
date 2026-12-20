@@ -3,7 +3,7 @@
  * Each piece has its own setting (see features.mjs). Turn starts are signalled by the GM stamping
  * flags.card-combat-tracker.turnStart on the combat, which every client sees.
  */
-import { MODULE_ID, feature, isRolling } from "./features.mjs";
+import { MODULE_ID, feature, isRolling, clockNow } from "./features.mjs";
 
 const loc = (key, data) => data ? game.i18n.format(`CCT.${key}`, data) : game.i18n.localize(`CCT.${key}`);
 const isActiveGM = () => game.users.activeGM?.isSelf ?? game.user.isGM;
@@ -114,7 +114,10 @@ const fired = new Set();
 
 function updateDisplay() {
   for ( const el of document.querySelectorAll(".cct-timer[data-start]") ) {
-    const elapsed = (Date.now() - Number(el.dataset.start)) / 1000;
+    // Frozen while the game is paused (the card shows the time at the moment of pausing)
+    if ( game.paused && !el.dataset.paused ) continue;
+    const now = Number(el.dataset.paused) || Date.now();
+    const elapsed = (now - Number(el.dataset.start)) / 1000;
     const limit = Number(el.dataset.limit) || 0;
     const span = el.querySelector("span");
     const card = el.closest(".combatant");
@@ -140,6 +143,7 @@ async function checkEvents() {
     const start = combat.getFlag(MODULE_ID, "turnStart");
     const limit = turnLimitFor(current);
     if ( !current || !start || !limit ) continue;
+    if ( combat.getFlag(MODULE_ID, "pausedAt") ) continue;
     const remaining = limit - ((Date.now() - start) / 1000);
     const key = `${combat.id}.${start}`;
 
@@ -195,7 +199,7 @@ async function postTurnStats(combat) {
   // Count the turn in progress too
   const start = combat.getFlag(MODULE_ID, "turnStart");
   if ( start && combat.combatant ) {
-    const secs = Math.round((Date.now() - start) / 1000);
+    const secs = Math.round((clockNow(combat) - start) / 1000);
     if ( secs >= 1 && secs < 3600 ) (times[combat.combatant.id] ??= []).push(secs);
   }
   const rows = [];
@@ -228,8 +232,33 @@ async function postTurnStats(combat) {
 
 /* -------------------------------------------- */
 
+/* -------------------------------------------- */
+/*  Pause: freeze the turn clock                 */
+/* -------------------------------------------- */
+
+/** Record when the game was paused, or push the turn start forward by the paused time on resume. */
+async function syncPause(paused) {
+  if ( !isActiveGM() ) return;
+  const now = Date.now();
+  for ( const combat of game.combats.filter(c => c.started) ) {
+    const start = combat.getFlag(MODULE_ID, "turnStart");
+    const pausedAt = combat.getFlag(MODULE_ID, "pausedAt");
+    if ( paused ) {
+      if ( start && !pausedAt ) await combat.setFlag(MODULE_ID, "pausedAt", now).catch(() => {});
+    }
+    else if ( pausedAt ) {
+      const update = { [`flags.${MODULE_ID}.-=pausedAt`]: null };
+      if ( start ) update[`flags.${MODULE_ID}.turnStart`] = start + (now - Math.max(pausedAt, start));
+      await combat.update(update, { cctResume: true }).catch(() => {});
+    }
+  }
+}
+
 export function registerClockHooks() {
-  Hooks.on("updateCombat", (combat, changes) => {
+  Hooks.on("pauseGame", paused => { syncPause(paused); });
+  Hooks.once("ready", () => syncPause(game.paused));
+  Hooks.on("updateCombat", (combat, changes, options) => {
+    if ( options?.cctResume ) return;
     if ( foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.turnStart`) ) onTurnStarted(combat);
   });
   Hooks.on("preDeleteCombat", combat => { postTurnStats(combat); });

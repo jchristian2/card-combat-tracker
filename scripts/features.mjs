@@ -292,6 +292,16 @@ function formatElapsed(ms) {
   return `${m}:${String(s % 60).padStart(2, "0")}`;
 }
 
+/**
+ * The time a turn clock should read "now": the moment the game was paused, while it is paused
+ * (never earlier than the turn's own start), otherwise the current time.
+ */
+export function clockNow(combat) {
+  const pausedAt = combat?.getFlag(MODULE_ID, "pausedAt");
+  if ( !pausedAt ) return Date.now();
+  return Math.max(pausedAt, combat.getFlag(MODULE_ID, "turnStart") ?? 0);
+}
+
 export function startTimerLoop() {
   setInterval(() => {
     for ( const el of document.querySelectorAll(".cct-timer[data-start]") ) {
@@ -310,7 +320,7 @@ async function onNewTurn(combat, previous, current) {
   const prevStart = combat.getFlag(MODULE_ID, "turnStart");
   const prevId = previous?.combatantId;
   if ( feature("turnStats") && prevStart && prevId && combat.combatants.has(prevId) ) {
-    const secs = Math.round((Date.now() - prevStart) / 1000);
+    const secs = Math.round((clockNow(combat) - prevStart) / 1000);
     if ( (secs >= 1) && (secs < 3600) ) {
       const list = [...(combat.getFlag(MODULE_ID, `turnTimes.${prevId}`) ?? []), secs];
       turnTimeUpdate[`flags.${MODULE_ID}.turnTimes.${prevId}`] = list;
@@ -322,7 +332,13 @@ async function onNewTurn(combat, previous, current) {
     && (current.round > 1) ) return startRolling(combat);
   if ( isRolling(combat) ) return;
   const updates = [];
-  if ( feature("timer") ) updates.push(combat.setFlag(MODULE_ID, "turnStart", Date.now()));
+  if ( feature("timer") ) {
+    // A turn that starts while the game is paused starts frozen at zero
+    const now = Date.now();
+    const flags = { turnStart: now };
+    if ( game.paused ) flags.pausedAt = now;
+    updates.push(combat.update({ [`flags.${MODULE_ID}`]: flags }));
+  }
   const c = combat.combatant;
   if ( c && feature("economy") && c.getFlag(MODULE_ID, "economy") ) {
     updates.push(c.unsetFlag(MODULE_ID, "economy"));
