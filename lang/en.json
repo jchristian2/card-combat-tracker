@@ -54,6 +54,10 @@
       "HPBar": {
         "Name": "Show HP bars",
         "Hint": "Show a slim HP bar under the name for the GM, and for players on combatants they own."
+      },
+      "Portrait": {
+        "Name": "Use actor portraits",
+        "Hint": "Show each creature's portrait on its card instead of its token art (token art is used when there is no portrait, or when the creature's name is hidden from players)."
       }
     },
     "Timer": "Time spent on this turn",

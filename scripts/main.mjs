@@ -66,6 +66,12 @@ function registerSettings() {
     scope: "world", config: true, type: Boolean, default: true,
     onChange: rerender
   });
+  game.settings.register(MODULE_ID, "portraitImage", {
+    name: "CCT.Settings.Portrait.Name",
+    hint: "CCT.Settings.Portrait.Hint",
+    scope: "world", config: true, type: Boolean, default: true,
+    onChange: rerender
+  });
   game.settings.register(MODULE_ID, "sidebarWidth", {
     name: "CCT.Settings.SidebarWidth.Name",
     hint: "CCT.Settings.SidebarWidth.Hint",
@@ -385,6 +391,12 @@ function defineTracker(Base) {
       // Names
       turn.showName = canSeeName(combatant);
       if ( !turn.showName ) turn.name = setting("hiddenName");
+
+      // Card image: the actor's portrait instead of the token art. Creatures whose name is hidden
+      // from this viewer keep the token art so the portrait doesn't give them away.
+      const portrait = actor?.img;
+      if ( setting("portraitImage") && turn.showName && portrait && (portrait !== CONST.DEFAULT_TOKEN)
+        && !foundry.helpers?.media?.VideoHelper?.hasVideoExtension?.(portrait) ) turn.img = portrait;
 
       // Initiative visibility for players
       turn.hideInit = !game.user.isGM && !combatant.isOwner && setting("hideInitiative")
