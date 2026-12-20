@@ -6,7 +6,7 @@ Restyles the Foundry Combat Tracker as portrait cards, tuned for D&D 5e.
 In Foundry's **Add-on Modules → Install Module**, paste this manifest URL:
 
 ```
-MANIFEST_URL
+https://github.com/jchristian2/card-combat-tracker/releases/latest/download/module.json
 ```
 
 - Round title in gold; each combatant is a card with a round portrait (ring colour = disposition).
