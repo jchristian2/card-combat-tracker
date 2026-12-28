@@ -121,9 +121,9 @@
         <div class="cct-economy">
             {{#each economy}}
             {{#if @root.user.isGM}}
-            <button type="button" class="cct-pill {{#if used}}used{{/if}}" data-action="cctEconomy" data-key="{{key}}" data-tooltip="{{tooltip}}">{{abbr}}</button>
+            <button type="button" class="cct-pill {{#if used}}used{{/if}} {{#if partial}}partial{{/if}}" data-action="cctEconomy" data-key="{{key}}" data-tooltip="{{tooltip}}">{{abbr}}</button>
             {{else}}
-            <span class="cct-pill {{#if used}}used{{/if}}" data-tooltip="{{tooltip}}">{{abbr}}</span>
+            <span class="cct-pill {{#if used}}used{{/if}} {{#if partial}}partial{{/if}}" data-tooltip="{{tooltip}}">{{abbr}}</span>
             {{/if}}
             {{/each}}
             {{#if legendary.legact}}

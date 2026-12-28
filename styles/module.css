@@ -587,3 +587,4 @@ body.cct-resizing #sidebar-content { transition: none; }
 /* Delay turn */
 .cct .cct-delayed-badge { border-color: #8aa4d6; color: #a9c1ee; background: rgba(138, 164, 214, 0.12); }
 .cct .combat-tracker .cct-delay-btn:hover { color: var(--cct-gold); }
+.cct .cct-card .cct-pill.partial { border-style: dashed; }

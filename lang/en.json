@@ -68,7 +68,9 @@
       "Used": "used",
       "Available": "available",
       "ClickRestore": "(click to restore)",
-      "ClickUse": "(click to mark used)"
+      "ClickUse": "(click to mark used)",
+      "AttacksUsed": "{n} of {max} attacks made",
+      "AttacksAllowed": "(the Attack action allows {n} attacks)"
     },
     "Recharge": {
       "Charged": "{name} is ready. Click to mark it used.",
@@ -152,7 +154,7 @@
       },
       "AutoEconomy": {
         "Name": "Feature: Mark action pips automatically",
-        "Hint": "When a creature uses an item, spell or feature from its sheet, mark its Action, Bonus Action or Reaction pip based on the cost. Reactions count on other creatures' turns too. You can still click pips by hand. Needs the Action / Bonus / Reaction pips feature on."
+        "Hint": "When a creature uses an item, spell or feature from its sheet, mark its Action, Bonus Action or Reaction pip based on the cost. Weapon attacks count toward the Attack action until all attacks from Extra Attack or Multiattack are made; off-hand attacks use the Bonus Action, and attacks on someone else's turn use the Reaction. You can still click pips by hand. Needs the Action / Bonus / Reaction pips feature on."
       },
       "Countdown": {
         "Name": "Feature: Turn countdown",

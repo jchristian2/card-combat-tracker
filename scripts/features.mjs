@@ -74,31 +74,113 @@ const ECONOMY = [
 
 export function economyFor(combatant) {
   const used = combatant.getFlag(MODULE_ID, "economy") ?? {};
-  return ECONOMY.map(e => ({ key: e.key, abbr: e.abbr, used: !!used[e.key],
-    tooltip: `${loc(`Economy.${e.lang}`)}: ${loc(used[e.key] ? "Economy.Used" : "Economy.Available")}`
-      + (game.user.isGM ? ` ${loc(used[e.key] ? "Economy.ClickRestore" : "Economy.ClickUse")}` : "") }));
+  const allowed = attacksPerAction(combatant.actor);
+  return ECONOMY.map(e => {
+    const isUsed = !!used[e.key];
+    // The Attack action with Extra Attack / Multiattack: show how many of its attacks are gone
+    const partial = (e.key === "action") && !isUsed && (allowed > 1) && (used.attacks > 0);
+    const state = isUsed ? loc("Economy.Used")
+      : partial ? loc("Economy.AttacksUsed", { n: used.attacks, max: allowed }) : loc("Economy.Available");
+    return {
+      key: e.key, used: isUsed, partial,
+      abbr: partial ? `${e.abbr} ${used.attacks}/${allowed}` : e.abbr,
+      tooltip: `${loc(`Economy.${e.lang}`)}: ${state}`
+        + ((e.key === "action") && (allowed > 1) ? ` ${loc("Economy.AttacksAllowed", { n: allowed })}` : "")
+        + (game.user.isGM ? ` ${loc(isUsed ? "Economy.ClickRestore" : "Economy.ClickUse")}` : "")
+    };
+  });
 }
 
 export function toggleEconomy(combatant, key) {
   const used = combatant.getFlag(MODULE_ID, "economy") ?? {};
-  return combatant.setFlag(MODULE_ID, "economy", { ...used, [key]: !used[key] });
+  const update = { ...used, [key]: !used[key] };
+  if ( key === "action" ) update.attacks = 0;
+  return combatant.setFlag(MODULE_ID, "economy", update);
 }
 
-/** Mark a pip used when a creature uses something that costs an action, bonus action or reaction. */
-function autoMarkEconomy(actor, activationType) {
-  if ( !feature("economy") || !feature("autoEconomy") || !actor ) return;
-  const key = { action: "action", bonus: "bonus", reaction: "reaction" }[activationType];
-  if ( !key ) return;
-  // Only the combat being run: active combats, plus the one this client is looking at
+const NUMBER_WORDS = { two: 2, three: 3, four: 4, five: 5, six: 6 };
+
+/**
+ * How many attacks one Attack action allows: Extra Attack features for characters, the count in the
+ * Multiattack description for monsters. 1 when neither applies.
+ */
+export function attacksPerAction(actor) {
+  if ( !actor ) return 1;
+  let n = 1;
+  for ( const item of actor.items ) {
+    const name = item.name.toLowerCase();
+    const id = item.system?.identifier ?? "";
+    if ( (id === "three-extra-attacks") || /^three extra attacks|^extra attack \(3\)/.test(name) ) n = Math.max(n, 4);
+    else if ( (id === "two-extra-attacks") || /^two extra attacks|^extra attack \(2\)/.test(name) ) n = Math.max(n, 3);
+    else if ( (id === "extra-attack") || /^extra attack\b/.test(name) ) n = Math.max(n, 2);
+    else if ( /^multiattack/.test(name) ) {
+      const text = (item.system?.description?.value ?? "").replace(/<[^>]+>/g, " ").toLowerCase();
+      const m = text.match(/\b(two|three|four|five|six)\b(?:\s+\w+){0,2}\s+attacks?\b/)
+        ?? text.match(/makes\s+(two|three|four|five|six)\b/);
+      if ( m ) n = Math.max(n, NUMBER_WORDS[m[1]]);
+    }
+  }
+  return n;
+}
+
+/** The combatants this actor has in the combat being run (active combats, plus the one this client views). */
+function combatantsFor(actor) {
   const combats = new Set(game.combats.filter(c => c.active && c.started));
   if ( ui.combat?.viewed?.started ) combats.add(ui.combat.viewed);
+  const found = [];
   for ( const combat of combats ) {
     const combatant = combat.combatants.find(c => (c.actor === actor) || (c.actor?.uuid === actor.uuid));
-    if ( !combatant?.isOwner ) continue;
-    const used = combatant.getFlag(MODULE_ID, "economy") ?? {};
-    if ( used[key] ) continue;
-    // Players can only change combatants in combats the server lets them touch; ignore refusals quietly
-    combatant.setFlag(MODULE_ID, "economy", { ...used, [key]: true }).catch(() => {});
+    if ( combatant?.isOwner ) found.push(combatant);
+  }
+  return found;
+}
+
+/** Mark one economy key, or count an attack toward the Attack action. */
+function markEconomy(combatant, key, { attack = false } = {}) {
+  const used = combatant.getFlag(MODULE_ID, "economy") ?? {};
+  let update;
+  if ( attack && (key === "action") ) {
+    if ( used.action ) return;
+    const attacks = (Number(used.attacks) || 0) + 1;
+    update = { ...used, attacks, action: attacks >= attacksPerAction(combatant.actor) };
+  } else {
+    if ( used[key] ) return;
+    update = { ...used, [key]: true };
+  }
+  // Players can only change combatants in combats the server lets them touch; ignore refusals quietly
+  combatant.setFlag(MODULE_ID, "economy", update).catch(() => {});
+}
+
+const autoOn = () => feature("economy") && feature("autoEconomy");
+const isWeaponAttack = activity => (activity?.type === "attack") && (activity.item?.type !== "spell");
+
+/** Mark a pip used when a creature uses something that costs an action, bonus action or reaction. */
+function autoMarkEconomy(actor, activationType, activity = null) {
+  if ( !autoOn() || !actor ) return;
+  const key = { action: "action", bonus: "bonus", reaction: "reaction" }[activationType];
+  if ( !key ) return;
+  // Weapon attacks are counted when the attack is rolled (that's when off-hand and opportunity attacks show)
+  if ( (key === "action") && isWeaponAttack(activity) ) return;
+  // Multiattack itself costs nothing: its attacks are counted one by one
+  if ( /^multiattack/i.test(activity?.item?.name ?? "") ) return;
+  for ( const combatant of combatantsFor(actor) ) markEconomy(combatant, key);
+}
+
+/** An attack was rolled: off-hand attacks use the bonus action, attacks off-turn are reactions. */
+function onAttackRolled(rolls, activity) {
+  const actor = activity?.actor ?? activity?.item?.actor;
+  if ( !autoOn() || !actor || !isWeaponAttack(activity) ) return;
+  const type = activity.activation?.type;
+  if ( !["action", "bonus", "reaction"].includes(type) ) return;
+  const mode = rolls?.[0]?.options?.attackMode ?? "";
+  for ( const combatant of combatantsFor(actor) ) {
+    const myTurn = combatant.parent?.combatant?.id === combatant.id;
+    if ( mode.endsWith("offhand") ) markEconomy(combatant, "bonus");
+    else if ( type === "action" ) {
+      if ( myTurn ) markEconomy(combatant, "action", { attack: true });
+      else markEconomy(combatant, "reaction"); // an opportunity attack
+    }
+    else markEconomy(combatant, type);
   }
 }
 
@@ -454,8 +536,9 @@ export function partySummary(combat) {
 export function registerFeatureHooks() {
   // dnd5e 4.x and later: activities. dnd5e 3.x: items.
   Hooks.on("dnd5e.postUseActivity", activity => {
-    autoMarkEconomy(activity?.actor ?? activity?.item?.actor, activity?.activation?.type);
+    autoMarkEconomy(activity?.actor ?? activity?.item?.actor, activity?.activation?.type, activity);
   });
+  Hooks.on("dnd5e.rollAttack", (rolls, data) => onAttackRolled(rolls, data?.subject));
   Hooks.on("dnd5e.useItem", item => {
     if ( item?.system?.activities ) return; // handled by postUseActivity
     autoMarkEconomy(item?.actor, item?.system?.activation?.type);
