@@ -583,3 +583,7 @@ body.cct-resizing #sidebar-content { transition: none; }
 .cct-init-card.cct-init-done p { margin: 0; }
 .cct-init-card .cct-init-result { font-size: 1.3em; margin-left: 4px; }
 .cct .cct-log-empty { margin: 4px 0 2px; font-size: 11px; color: var(--cct-muted); }
+
+/* Delay turn */
+.cct .cct-delayed-badge { border-color: #8aa4d6; color: #a9c1ee; background: rgba(138, 164, 214, 0.12); }
+.cct .combat-tracker .cct-delay-btn:hover { color: var(--cct-gold); }

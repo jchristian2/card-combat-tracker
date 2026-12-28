@@ -185,6 +185,10 @@
       "SkipDefeated": {
         "Name": "Skip defeated creatures",
         "Hint": "Defeated creatures are left out of the turn order: turns pass over them, they don't re-roll initiative each round, and the Roll All / Roll NPCs buttons skip them. On by default."
+      },
+      "Delay": {
+        "Name": "Feature: Delay turn",
+        "Hint": "On its turn, a creature (the player who owns it, or the GM) can press the hourglass to wait until the end of the round. The turn passes to whoever is next, and the creature's original initiative comes back next round."
       }
     },
     "Difficulty": {
@@ -274,6 +278,12 @@
       "Rolled": "{name} rolled initiative:",
       "Gone": "This combat has ended."
     },
-    "StatBlock": "Open stat block"
+    "StatBlock": "Open stat block",
+    "Delay": {
+      "Button": "Delay turn to the end of the round",
+      "Badge": "Delayed",
+      "BadgeTip": "Waiting until the end of this round. Original initiative returns next round.",
+      "Chat": "{name} delays until the end of the round."
+    }
   }
 }

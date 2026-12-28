@@ -24,7 +24,8 @@ export const FEATURES = {
   turnStats: "TurnStats",
   reinforce: "Reinforce",
   initPrompt: "InitPrompt",
-  skipDefeated: "SkipDefeated"
+  skipDefeated: "SkipDefeated",
+  delay: "Delay"
 };
 
 const loc = (key, data) => data ? game.i18n.format(`CCT.${key}`, data) : game.i18n.localize(`CCT.${key}`);

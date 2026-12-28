@@ -9,6 +9,7 @@ import * as F from "./features.mjs";
 import * as C from "./clock.mjs";
 import { openReinforcements } from "./reinforce.mjs";
 import { registerInitPromptHooks } from "./initprompt.mjs";
+import * as Delay from "./delay.mjs";
 
 const MODULE_ID = "card-combat-tracker";
 const TEMPLATE = `modules/${MODULE_ID}/templates/tracker.hbs`;
@@ -326,7 +327,8 @@ function defineTracker(Base) {
         cctRecharge: CardCombatTracker.#onRecharge,
         cctStartRound: CardCombatTracker.#onStartRound,
         cctReinforce: CardCombatTracker.#onReinforce,
-        cctSheet: CardCombatTracker.#onSheet
+        cctSheet: CardCombatTracker.#onSheet,
+        cctDelay: CardCombatTracker.#onDelay
       }
     };
 
@@ -418,6 +420,10 @@ function defineTracker(Base) {
 
       // GM shortcut to a monster's stat block (its sheet; the token's own copy for unlinked tokens)
       turn.canSheet = game.user.isGM && !!actor && !actor.hasPlayerOwner;
+
+      // Delay turn (on its own turn) and the Delayed badge for the rest of the round
+      turn.canDelay = Delay.canDelay(combat, combatant);
+      turn.delayed = F.feature("delay") && Delay.isDelayed(combatant);
 
       // Names
       turn.showName = canSeeName(combatant);
@@ -605,6 +611,11 @@ function defineTracker(Base) {
       return F.clickRecharge(actor, target.dataset.itemId);
     }
 
+    static #onDelay(event, target) {
+      const combatant = this.#combatantFrom(target);
+      if ( combatant ) return Delay.requestDelay(this.viewed, combatant);
+    }
+
     static #onSheet(event, target) {
       const actor = this.#combatantFrom(target)?.actor;
       if ( !game.user.isGM || !actor ) return;
@@ -666,6 +677,7 @@ Hooks.once("init", () => {
   Hooks.once("setup", () => F.patchCombatForDefeated());
   C.registerClockHooks();
   registerInitPromptHooks();
+  Delay.registerDelayHooks();
   applySidebarWidth();
   const Base = CONFIG.ui.combat ?? foundry.applications.sidebar.tabs.CombatTracker;
   CONFIG.ui.combat = defineTracker(Base);

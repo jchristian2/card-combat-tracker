@@ -48,6 +48,10 @@ Foundry v13–v14, dnd5e 5.x–6.x.
 - The picker previews the encounter rating before and after. Adding places hostile tokens next to the enemies already in the fight (or the scene centre), adds them to the combat and rolls their initiative. Tick "Add them hidden" to bring them in unseen.
 - Compendium creatures are imported into the world once. Several copies of a linked creature are added as unlinked tokens so they don't share hit points.
 
+## Delay turn (own toggle)
+- On its turn, a creature's card shows an hourglass. The player who owns it (or the GM) can press it to wait until the end of the round: the turn passes to whoever is next, the card gets a Delayed badge, and chat notes the delay.
+- Next round the creature's original initiative comes back. With "Re-roll initiative every round" on, the new roll replaces it instead.
+
 ## Initiative prompt (own toggle)
 - When a combat starts, every player character that hasn't rolled gets a chat card with its portrait, a chime and a Roll Initiative button. With "Re-roll initiative every round" on, everyone gets a new card each round.
 - Each card is whispered only to that character's owners and the GM.
