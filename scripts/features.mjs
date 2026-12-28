@@ -62,6 +62,18 @@ export function registerFeatureSettings(onChange) {
 
 const isActiveGM = () => game.users.activeGM?.isSelf ?? game.user.isGM;
 
+/** Do the "Hide NPC names" settings let every player see this combatant's real name? */
+export function isNamePublic(combatant) {
+  const mode = game.settings.get(MODULE_ID, "hideNames");
+  if ( mode === "off" ) return true;
+  if ( combatant.actor?.hasPlayerOwner ) return true;
+  if ( mode === "npc" ) return false;
+  // Follow the token nameplate: visible to everyone only for HOVER or ALWAYS.
+  const modes = CONST.TOKEN_DISPLAY_MODES;
+  const display = combatant.token?.displayName;
+  return (display === modes.ALWAYS) || (display === modes.HOVER);
+}
+
 /* -------------------------------------------- */
 /*  1. Action economy                            */
 /* -------------------------------------------- */

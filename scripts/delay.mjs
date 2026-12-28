@@ -6,7 +6,7 @@
  * Players can't change the turn order themselves, so a player's Delay sets a request flag on their own
  * combatant and the active GM carries it out.
  */
-import { MODULE_ID, feature, isRolling } from "./features.mjs";
+import { MODULE_ID, feature, isNamePublic, isRolling } from "./features.mjs";
 
 const loc = (key, data) => data ? game.i18n.format(`CCT.${key}`, data) : game.i18n.localize(`CCT.${key}`);
 const isActiveGM = () => game.users.activeGM?.isSelf ?? game.user.isGM;
@@ -69,10 +69,33 @@ async function performDelay(combat, combatant) {
   combat.current = before;
   await combat.update({ turn: index }, { direction: 1, diff: false });
 
-  await ChatMessage.implementation.create({
-    content: `<p class="cct-chat-ping"><i class="fa-solid fa-hourglass-half"></i> ${loc("Delay.Chat", { name: nameOf(combatant) })}</p>`,
-    speaker: { scene: combatant.sceneId ?? null, actor: combatant.actorId ?? null, token: combatant.tokenId ?? null, alias: nameOf(combatant) }
+  await postDelayMessage(combatant);
+}
+
+/**
+ * Announce the delay in chat. When players may not see the creature's name, the message itself only holds the
+ * placeholder (and no speaker, whose portrait and name would give it away); the GM's own view puts the name back.
+ */
+function postDelayMessage(combatant) {
+  const isPublic = isNamePublic(combatant);
+  const name = isPublic ? nameOf(combatant) : game.settings.get(MODULE_ID, "hiddenName");
+  const nameHTML = `<span class="cct-delay-name">${foundry.utils.escapeHTML(name)}</span>`;
+  return ChatMessage.implementation.create({
+    content: `<p class="cct-chat-ping"><i class="fa-solid fa-hourglass-half"></i> ${loc("Delay.Chat", { name: nameHTML })}</p>`,
+    speaker: isPublic
+      ? { scene: combatant.sceneId ?? null, actor: combatant.actorId ?? null, token: combatant.tokenId ?? null, alias: name }
+      : { scene: null, actor: null, token: null, alias: name },
+    flags: isPublic ? {} : { [MODULE_ID]: { delayCombatant: combatant.uuid } }
   });
+}
+
+/** Show the GM the real name in a delay message that hides it from players. */
+function revealNameToGM(message, html) {
+  const uuid = game.user.isGM && message.getFlag(MODULE_ID, "delayCombatant");
+  if ( !uuid ) return;
+  const combatant = fromUuidSync(uuid, { strict: false });
+  const el = html.querySelector(".cct-delay-name");
+  if ( combatant && el ) el.textContent = nameOf(combatant);
 }
 
 /** Combatants that delayed in an earlier round than `round`. */
@@ -145,5 +168,6 @@ export function registerDelayHooks() {
     if ( !isActiveGM() || !("round" in changes) ) return;
     restoreAfterRound(combat).catch(err => console.error(`${MODULE_ID} | delay`, err));
   });
+  Hooks.on("renderChatMessageHTML", revealNameToGM);
   Hooks.once("setup", patchNextRound);
 }

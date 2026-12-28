@@ -3,7 +3,7 @@
  * Each piece has its own setting (see features.mjs). Turn starts are signalled by the GM stamping
  * flags.card-combat-tracker.turnStart on the combat, which every client sees.
  */
-import { MODULE_ID, feature, isRolling, clockNow } from "./features.mjs";
+import { MODULE_ID, feature, isNamePublic, isRolling, clockNow } from "./features.mjs";
 
 const loc = (key, data) => data ? game.i18n.format(`CCT.${key}`, data) : game.i18n.localize(`CCT.${key}`);
 const isActiveGM = () => game.users.activeGM?.isSelf ?? game.user.isGM;
@@ -82,6 +82,12 @@ function displayName(combatant) {
   return combatant.token?.name ?? combatant.name;
 }
 
+/** The name this user may see: the placeholder when the creature's name is hidden from them. */
+function playerSafeName(combatant) {
+  const visible = game.user.isGM || combatant.isOwner || isNamePublic(combatant);
+  return visible ? displayName(combatant) : setting("hiddenName");
+}
+
 /* -------------------------------------------- */
 /*  Turn start: nudges and on-deck               */
 /* -------------------------------------------- */
@@ -120,7 +126,7 @@ function onTurnStarted(combat) {
   if ( feature("onDeck") ) {
     const next = nextCombatant(combat);
     if ( next && (next !== current) && isPlayerOwner(next) ) {
-      ui.notifications.info(loc("Clock.OnDeck", { name: displayName(next), current: displayName(current) }));
+      ui.notifications.info(loc("Clock.OnDeck", { name: displayName(next), current: playerSafeName(current) }));
     }
   }
 }

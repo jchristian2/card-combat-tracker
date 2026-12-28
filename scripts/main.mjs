@@ -143,16 +143,7 @@ function addResizeHandle(app) {
 
 /** Can the current user see this combatant's real name? */
 function canSeeName(combatant) {
-  if ( game.user.isGM || combatant.isOwner ) return true;
-  const mode = setting("hideNames");
-  if ( mode === "off" ) return true;
-  const actor = combatant.actor;
-  if ( actor?.hasPlayerOwner ) return true;
-  if ( mode === "npc" ) return false;
-  // Follow the token nameplate: visible to everyone only for HOVER or ALWAYS.
-  const modes = CONST.TOKEN_DISPLAY_MODES;
-  const display = combatant.token?.displayName;
-  return (display === modes.ALWAYS) || (display === modes.HOVER);
+  return game.user.isGM || combatant.isOwner || F.isNamePublic(combatant);
 }
 
 /** May the current user open this combatant's stat panel? */

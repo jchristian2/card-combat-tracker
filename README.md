@@ -49,7 +49,7 @@ Foundry v13–v14, dnd5e 5.x–6.x.
 - Compendium creatures are imported into the world once. Several copies of a linked creature are added as unlinked tokens so they don't share hit points.
 
 ## Delay turn (own toggle)
-- On its turn, a creature's card shows an hourglass. The player who owns it (or the GM) can press it to wait until the end of the round: the turn passes to whoever is next, the card gets a Delayed badge, and chat notes the delay.
+- On its turn, a creature's card shows an hourglass. The player who owns it (or the GM) can press it to wait until the end of the round: the turn passes to whoever is next, the card gets a Delayed badge, and chat notes the delay. If the creature's name is hidden from players, the chat message uses the placeholder name for them and the real name for the GM.
 - Next round the creature's original initiative comes back. With "Re-roll initiative every round" on, the new roll replaces it instead.
 
 ## Initiative prompt (own toggle)
@@ -61,7 +61,7 @@ Foundry v13–v14, dnd5e 5.x–6.x.
 - Countdown: player characters get a visible countdown (Turn time limit setting, default 60 seconds; 0 turns it off). It goes yellow at half time and red when time is low. Monsters keep the plain timer.
 - Nudges: a chime for the player and a chat ping when their turn starts and when time is running low.
 - Out of time: the card flashes, and the "When time runs out" setting picks what else happens: nothing, a warning to the GM, or ending the turn automatically with the Dodge action.
-- On deck: the next player gets a heads-up when the turn before theirs starts.
+- On deck: the next player gets a heads-up when the turn before theirs starts. A creature whose name is hidden from players shows as the placeholder name.
 - Turn stats: when a combat is deleted, the GM gets a whispered table of turn times with awards (Fastest Blade, Deep Thinker, Marathon Turn).
 - Pausing the game freezes the turn clock, and alerts and auto-end wait until it resumes.
 
