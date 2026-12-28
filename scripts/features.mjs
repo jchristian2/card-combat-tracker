@@ -83,7 +83,9 @@ export function economyFor(combatant) {
       : partial ? loc("Economy.AttacksUsed", { n: used.attacks, max: allowed }) : loc("Economy.Available");
     return {
       key: e.key, used: isUsed, partial,
-      abbr: partial ? `${e.abbr} ${used.attacks}/${allowed}` : e.abbr,
+      // Before the first attack the pip shows how many the Attack action allows (Act ×2), then the count (Act 1/2)
+      abbr: partial ? `${e.abbr} ${used.attacks}/${allowed}`
+        : ((e.key === "action") && !isUsed && (allowed > 1)) ? `${e.abbr} ×${allowed}` : e.abbr,
       tooltip: `${loc(`Economy.${e.lang}`)}: ${state}`
         + ((e.key === "action") && (allowed > 1) ? ` ${loc("Economy.AttacksAllowed", { n: allowed })}` : "")
         + (game.user.isGM ? ` ${loc(isUsed ? "Economy.ClickRestore" : "Economy.ClickUse")}` : "")
